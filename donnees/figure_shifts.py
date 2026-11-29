@@ -80,13 +80,13 @@ def generate_figure(config_path=DEFAULT_CONFIG_PATH):
                 info = sevs[str(severity)]
                 val = info["valeur"]
                 baisse = info["baisse_val_pts"]
-                val_str = f"{val} px" if kind == "translation" else f"{val:.2f}"
+                val_str = f"{val:.2f} px" if kind == "translation" else f"{val:.2f}"
                 ax.set_title(f"{symbole}={val_str}\n(-{baisse:.1f} pts)", fontsize=8)
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     pdf_path = FIGURES_DIR / "shifts_grille.pdf"
     png_path = FIGURES_DIR / "shifts_grille.png"
-    fig.savefig(pdf_path, bbox_inches="tight")
+    fig.savefig(pdf_path, bbox_inches="tight", metadata={"CreationDate": None})
     fig.savefig(png_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
     print(f"Figures enregistrées : {pdf_path.relative_to(ROOT)} et {png_path.relative_to(ROOT)}")

@@ -30,10 +30,10 @@ REF_MAX_EPOCHS = 3000
 CIBLES_BAISSE_PTS = [5.0, 15.0, 30.0]
 GRAINES_CALIBRATION = list(range(10))
 
-# Grilles de recherche : bruit (sigma croissant), translation (d entier), contraste (c décroissant).
+# Grilles de recherche : bruit (sigma croissant), translation sous-pixel (d dans [0.05, 1]), contraste (c décroissant).
 GRILLES = {
     "bruit": ("sigma", [round(0.01 * i, 2) for i in range(1, 61)], True),
-    "translation": ("d", [1, 2, 3], True),
+    "translation": ("d", [round(0.01 * i, 2) for i in range(5, 101)], True),
     "contraste": ("c", [round(1.0 - 0.01 * i, 2) for i in range(1, 99)], False),
 }
 

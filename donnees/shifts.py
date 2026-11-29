@@ -30,18 +30,19 @@ def apply_shift_param(x, kind, param, seed):
         noise = torch.randn(images.shape, dtype=torch.float32, generator=gen)
         shifted = (images + float(param) * noise).clamp(0.0, 1.0)
     elif kind == "translation":
-        d = int(param)
-        if d == 0:
+        d = float(param)
+        if d == 0.0:
             shifted = images
         else:
-            shifted = torch.zeros_like(images)
-            if 0 < d < 8:
-                # Une direction tirée au hasard par image : 0=haut, 1=bas, 2=gauche, 3=droite.
-                dirs = torch.randint(0, 4, (len(images),), generator=gen)
-                shifted[dirs == 0, :-d, :] = images[dirs == 0, d:, :]
-                shifted[dirs == 1, d:, :] = images[dirs == 1, :-d, :]
-                shifted[dirs == 2, :, :-d] = images[dirs == 2, :, d:]
-                shifted[dirs == 3, :, d:] = images[dirs == 3, :, :-d]
+            # Décalage d'1 pixel (zero-padding) dans une direction tirée par image :
+            # 0=haut, 1=bas, 2=gauche, 3=droite, puis interpolation linéaire (1 - d)*x + d*T1(x).
+            t1 = torch.zeros_like(images)
+            dirs = torch.randint(0, 4, (len(images),), generator=gen)
+            t1[dirs == 0, :-1, :] = images[dirs == 0, 1:, :]
+            t1[dirs == 1, 1:, :] = images[dirs == 1, :-1, :]
+            t1[dirs == 2, :, :-1] = images[dirs == 2, :, 1:]
+            t1[dirs == 3, :, 1:] = images[dirs == 3, :, :-1]
+            shifted = ((1.0 - d) * images + d * t1).clamp(0.0, 1.0)
     else:  # contraste
         mean = images.mean(dim=(1, 2), keepdim=True)
         shifted = (mean + float(param) * (images - mean)).clamp(0.0, 1.0)

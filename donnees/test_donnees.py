@@ -21,7 +21,7 @@ TEST_CONFIG = {
         },
         "translation": {
             "parametre": "d",
-            "severites": {"1": {"valeur": 1}, "2": {"valeur": 2}, "3": {"valeur": 3}},
+            "severites": {"1": {"valeur": 0.25}, "2": {"valeur": 0.5}, "3": {"valeur": 0.8}},
         },
         "contraste": {
             "parametre": "c",

@@ -60,25 +60,25 @@
       "parametre": "d",
       "severites": {
         "1": {
-          "valeur": 1,
+          "valeur": 0.34,
           "cible_baisse_pts": 5.0,
-          "baisse_val_pts": 55.25,
-          "baisse_std_pts": 2.39,
-          "ecart_cible_pts": 50.25
+          "baisse_val_pts": 5.31,
+          "baisse_std_pts": 0.69,
+          "ecart_cible_pts": 0.31
         },
         "2": {
-          "valeur": 2,
+          "valeur": 0.54,
           "cible_baisse_pts": 15.0,
-          "baisse_val_pts": 88.33,
-          "baisse_std_pts": 0.99,
-          "ecart_cible_pts": 73.33
+          "baisse_val_pts": 15.47,
+          "baisse_std_pts": 1.61,
+          "ecart_cible_pts": 0.47
         },
         "3": {
-          "valeur": 3,
+          "valeur": 0.7,
           "cible_baisse_pts": 30.0,
-          "baisse_val_pts": 89.17,
-          "baisse_std_pts": 1.1,
-          "ecart_cible_pts": 59.17
+          "baisse_val_pts": 30.19,
+          "baisse_std_pts": 2.16,
+          "ecart_cible_pts": 0.19
         }
       }
     },

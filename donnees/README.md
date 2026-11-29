@@ -51,8 +51,10 @@ conditionnelle entrée $\to$ étiquette reste théoriquement inchangée
 reformatées en $8 \times 8$ :
 
 - **Bruit gaussien (`bruit`)** : $x' = \mathrm{clip}(x + \sigma \cdot z,\, 0,\, 1)$, avec $z \sim \mathcal{N}(0, I)$.
-- **Translation (`translation`)** : décalage entier de $d$ pixels avec remplissage par des zéros (fond noir), dans une direction tirée au hasard par image parmi haut, bas, gauche, droite.
+- **Translation sous-pixel (`translation`)** : pour $d \in [0, 1]$, $x' = (1 - d)\,x + d\,T_1(x)$, où $T_1(x)$ est le décalage d'1 pixel (remplissage par des zéros) dans une direction tirée au hasard par image parmi haut, bas, gauche, droite. Comme il s'agit d'une combinaison convexe, $x'$ reste dans $[0, 1]$.
 - **Contraste (`contraste`)** : rapprochement vers la moyenne $m$ de chaque image, $x' = \mathrm{clip}(m + c \cdot (x - m),\, 0,\, 1)$ avec $c \in (0, 1)$.
+
+**Utilisation en E2 :** tous les modèles sont évalués sur le jeu de **test** avec les mêmes graines de shift (proposition : graines `0` à `4`, accuracy moyennée sur les 5 graines), afin que les comparaisons entre modèles soient appariées.
 
 ### Label shift (traité analytiquement)
 
@@ -90,7 +92,7 @@ cibles de 5, 15 et 30 points sous contrainte de monotonie stricte des paramètre
 | Shift | Paramètre | S1 (cible 5 pts) | S2 (cible 15 pts) | S3 (cible 30 pts) |
 |---|---|---|---|---|
 | **Bruit** | $\sigma$ | `0.19` ($-4{,}97 \pm 1{,}26$ pts, écart $-0{,}03$) | `0.30` ($-14{,}83 \pm 1{,}21$ pts, écart $-0{,}17$) | `0.44` ($-30{,}47 \pm 2{,}67$ pts, écart $+0{,}47$) |
-| **Translation** | $d$ (px) | `1` ($-55{,}25 \pm 2{,}39$ pts, écart $+50{,}25$) | `2` ($-88{,}33 \pm 0{,}99$ pts, écart $+73{,}33$) | `3` ($-89{,}17 \pm 1{,}10$ pts, écart $+59{,}17$) |
+| **Translation** | $d$ (px) | `0.34` ($-5{,}31 \pm 0{,}69$ pts, écart $+0{,}31$) | `0.54` ($-15{,}47 \pm 1{,}61$ pts, écart $+0{,}47$) | `0.70` ($-30{,}19 \pm 2{,}16$ pts, écart $+0{,}19$) |
 | **Contraste** | $c$ | `0.42` ($-5{,}00 \pm 0{,}00$ pts, écart $+0{,}00$) | `0.32` ($-15{,}28 \pm 0{,}00$ pts, écart $+0{,}28$) | `0.26` ($-32{,}22 \pm 0{,}00$ pts, écart $+2{,}22$) |
 
 Les résultats détaillés se trouvent dans `configs/shifts.json` et
@@ -115,12 +117,12 @@ Depuis la racine du dépôt :
 
 ## Limites
 
-1. **Translation discrète sur $8 \times 8$** : un décalage minimal de $d = 1$ px
-   représente déjà $12{,}5\,\%$ de la largeur et fait chuter l'accuracy du MLP de
-   $55{,}25$ points (le MLP n'est pas invariant par translation). À $d = 2$ et
-   $3$ px, les chiffres sont partiellement tronqués au bord (ce qui altère
-   $p(y \mid x)$) et l'accuracy sature au niveau du hasard ($\approx 8\text{--}9\,\%$).
-   En E2, `d = 1` reste le niveau le plus informatif pour comparer les modèles.
+1. **Translation sous-pixel par interpolation linéaire** : la combinaison
+   $(1 - d)\,x + d\,T_1(x)$ introduit un léger flou directionnel entre pixels
+   voisins. Ce compromis est justifié par la résolution $8 \times 8$ de `digits` :
+   une translation entière d'1 px (12,5 % de la largeur) fait déjà chuter
+   l'accuracy de 55 pts, et 2 ou 3 px saturent au niveau du hasard ($\approx 9\,\%$),
+   ce qui empêcherait de discriminer les modèles et rendrait $\tau$ inutilisable.
 2. **Cibles approximatives** : sur 360 images de validation, l'accuracy évolue
    par pas discrets de $1/360 \approx 0{,}28$ point ; pour le contraste
    (déterministe), l'écart atteint $+2{,}22$ pts en S3.
