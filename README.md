@@ -2,6 +2,13 @@
 
 Projet réalisé dans le cadre du cours **HDDL** (*High-Dimensional Deep Learning*).
 
+> **Protocole en cours de révision (29/11) :** l'[issue #19](https://github.com/samichaquir/Projet_HDDL_flat_minima/issues/19)
+> propose de recentrer le travail sur un MLP et trois expériences (généralisation,
+> robustesse, contrôle d'invariance), avec un executive summary de deux pages.
+> La feuille de route ci-dessous décrit le plan initial ; la validation collective
+> du nouveau protocole reste ouverte. La contribution de Sami (mesure et E3), ses
+> commandes de reproduction et les points à préciser sont dans [mesures/README.md](mesures/README.md).
+
 ## Problématique
 
 Lors de l'entraînement d'un réseau de neurones, la fonction de perte possède de nombreux minima qui atteignent tous une très faible erreur d'entraînement, mais qui ne généralisent pas de la même façon sur de nouvelles données.
