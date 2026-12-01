@@ -37,6 +37,32 @@ def reparameterize(model, scales):
     return transformed
 
 
+def train_mlp(seed=0, lr=0.1, batch_size=16, eps=0.01, max_epochs=3000):
+    """Entraîne le MLP autonome de Sami et retourne modèle, historique et splits."""
+    torch.manual_seed(seed)
+    splits = load_data()
+    x, y = splits[0]
+    model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    optimizer = torch.optim.SGD(model.parameters(), lr=lr)
+    generator = torch.Generator().manual_seed(seed)
+    history = []
+    updates = 0
+    for epoch in range(1, max_epochs + 1):
+        for indices in torch.randperm(len(x), generator=generator).split(batch_size):
+            optimizer.zero_grad()
+            nn.functional.cross_entropy(model(x[indices]), y[indices]).backward()
+            optimizer.step()
+            updates += 1
+        with torch.no_grad():
+            train_loss = nn.functional.cross_entropy(model(x), y).item()
+        if not torch.isfinite(torch.tensor(train_loss)):
+            raise ValueError("Loss non finie pendant l'entraînement")
+        history.append(dict(epoch=epoch, updates=updates, train_loss=train_loss))
+        if train_loss <= eps:
+            break
+    return model, history, splits
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("results/e3"))
@@ -49,22 +75,12 @@ def main():
         parser.error("max-epochs, eps et K doivent être positifs et finis")
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    torch.manual_seed(args.seed)
     # Petit entraînement autonome pour E3 ; le runner commun reste à Mathys.
-    train, _, _ = load_data()
+    model, history, splits = train_mlp(args.seed, eps=args.eps, max_epochs=args.max_epochs)
+    train = splits[0]
     x, y = train
-    model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
-    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
-    generator = torch.Generator().manual_seed(args.seed)
-    for epoch in range(1, args.max_epochs + 1):
-        for indices in torch.randperm(len(x), generator=generator).split(16):
-            optimizer.zero_grad()
-            nn.functional.cross_entropy(model(x[indices]), y[indices]).backward()
-            optimizer.step()
-        with torch.no_grad():
-            train_loss = nn.functional.cross_entropy(model(x), y).item()
-        if train_loss <= args.eps:
-            break
+    epoch = history[-1]["epoch"]
+    train_loss = history[-1]["train_loss"]
 
     # Float64 réduit l'annulation numérique dans la différence de losses.
     model = model.double().eval()

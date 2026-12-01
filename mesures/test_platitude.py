@@ -7,6 +7,7 @@ from torch import nn
 
 from mesures.e3 import reparameterize
 from mesures.platitude import sharpness
+from mesures.coupe_loss import loss_slice
 
 
 class SharpnessTests(unittest.TestCase):
@@ -69,6 +70,19 @@ class SharpnessTests(unittest.TestCase):
             for p in self.model.parameters():
                 p.zero_()
         self.assertEqual(sharpness(self.model, self.data, K=2), 0)
+
+    def test_loss_slice_center_and_restoration(self):
+        before = {k: v.clone() for k, v in self.model.state_dict().items()}
+        modes = [m.training for m in self.model.modules()]
+        rng = torch.get_rng_state().clone()
+        rows = loss_slice(self.model, self.data, [-0.1, 0, 0.1])
+        baseline = nn.functional.cross_entropy(self.model(self.data[0]), self.data[1]).item()
+        self.assertAlmostEqual(rows[1]["loss"], baseline, places=14)
+        self.assertEqual(rows, loss_slice(self.model, self.data, [-0.1, 0, 0.1]))
+        self.assertTrue(torch.equal(rng, torch.get_rng_state()))
+        self.assertEqual(modes, [m.training for m in self.model.modules()])
+        for key, tensor in self.model.state_dict().items():
+            self.assertTrue(torch.equal(tensor, before[key]))
 
 
 if __name__ == "__main__":

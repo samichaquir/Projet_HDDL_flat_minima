@@ -1,0 +1,193 @@
+{
+  "runs": 60,
+  "executions": [
+    {
+      "retained_seed": 0,
+      "config": {
+        "lrs": [
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "batches": [
+          16,
+          64,
+          256
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "eps": 0.01,
+        "max_epochs": 3000,
+        "r": 0.05,
+        "K": 20,
+        "measurement_seed": 0,
+        "architecture": "64-ReLU-64-10",
+        "torch_version": "2.13.0+cpu",
+        "commit": "83b7c0d09fc6ca1009fba77b8bd0575be1bbb491",
+        "dirty": true,
+        "source_sha256": {
+          "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "22bd067404613cb2c44f003c81994f3ee6051d70d0f79759d6f191ab71fa21fa",
+          "mesures\\e3.py": "4fbed62d0a048bc6cdfedeeebe31d5ed4cab9a97074da5e15bce444acda9c860",
+          "mesures\\platitude.py": "f7d70b3b412e658d5e599a2abab4acf8334eef74d9604598c6eef8791e428ae5",
+          "experiment.py": "4883736c6fd969b99a533d8c6c33c5319339dbfccada53dd82be9007c8f4dbf8",
+          "mesures\\coupe_loss.py": "2449d49aa0162e046851679e4491072864f01e3568233d0a865f92a8655a79bf"
+        }
+      }
+    },
+    {
+      "retained_seed": 1,
+      "config": {
+        "lrs": [
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "batches": [
+          16,
+          64,
+          256
+        ],
+        "seeds": [
+          1
+        ],
+        "eps": 0.01,
+        "max_epochs": 3000,
+        "r": 0.05,
+        "K": 20,
+        "measurement_seed": 0,
+        "architecture": "64-ReLU-64-10",
+        "torch_version": "2.13.0+cpu",
+        "commit": "83b7c0d09fc6ca1009fba77b8bd0575be1bbb491",
+        "dirty": true,
+        "source_sha256": {
+          "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "bf3f6088de72f562d1d749b672fb99b58ca1d638429cc08e14f93f12a04828fb",
+          "mesures\\e3.py": "4fbed62d0a048bc6cdfedeeebe31d5ed4cab9a97074da5e15bce444acda9c860",
+          "mesures\\platitude.py": "f7d70b3b412e658d5e599a2abab4acf8334eef74d9604598c6eef8791e428ae5",
+          "experiment.py": "4883736c6fd969b99a533d8c6c33c5319339dbfccada53dd82be9007c8f4dbf8",
+          "mesures\\coupe_loss.py": "2449d49aa0162e046851679e4491072864f01e3568233d0a865f92a8655a79bf"
+        }
+      }
+    },
+    {
+      "retained_seed": 2,
+      "config": {
+        "lrs": [
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "batches": [
+          16,
+          64,
+          256
+        ],
+        "seeds": [
+          2
+        ],
+        "eps": 0.01,
+        "max_epochs": 3000,
+        "r": 0.05,
+        "K": 20,
+        "measurement_seed": 0,
+        "architecture": "64-ReLU-64-10",
+        "torch_version": "2.13.0+cpu",
+        "commit": "83b7c0d09fc6ca1009fba77b8bd0575be1bbb491",
+        "dirty": true,
+        "source_sha256": {
+          "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "bf3f6088de72f562d1d749b672fb99b58ca1d638429cc08e14f93f12a04828fb",
+          "mesures\\e3.py": "4fbed62d0a048bc6cdfedeeebe31d5ed4cab9a97074da5e15bce444acda9c860",
+          "mesures\\platitude.py": "f7d70b3b412e658d5e599a2abab4acf8334eef74d9604598c6eef8791e428ae5",
+          "experiment.py": "4883736c6fd969b99a533d8c6c33c5319339dbfccada53dd82be9007c8f4dbf8",
+          "mesures\\coupe_loss.py": "2449d49aa0162e046851679e4491072864f01e3568233d0a865f92a8655a79bf"
+        }
+      }
+    },
+    {
+      "retained_seed": 3,
+      "config": {
+        "lrs": [
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "batches": [
+          16,
+          64,
+          256
+        ],
+        "seeds": [
+          3
+        ],
+        "eps": 0.01,
+        "max_epochs": 3000,
+        "r": 0.05,
+        "K": 20,
+        "measurement_seed": 0,
+        "architecture": "64-ReLU-64-10",
+        "torch_version": "2.13.0+cpu",
+        "commit": "83b7c0d09fc6ca1009fba77b8bd0575be1bbb491",
+        "dirty": true,
+        "source_sha256": {
+          "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "bf3f6088de72f562d1d749b672fb99b58ca1d638429cc08e14f93f12a04828fb",
+          "mesures\\e3.py": "4fbed62d0a048bc6cdfedeeebe31d5ed4cab9a97074da5e15bce444acda9c860",
+          "mesures\\platitude.py": "f7d70b3b412e658d5e599a2abab4acf8334eef74d9604598c6eef8791e428ae5",
+          "experiment.py": "4883736c6fd969b99a533d8c6c33c5319339dbfccada53dd82be9007c8f4dbf8",
+          "mesures\\coupe_loss.py": "2449d49aa0162e046851679e4491072864f01e3568233d0a865f92a8655a79bf"
+        }
+      }
+    },
+    {
+      "retained_seed": 4,
+      "config": {
+        "lrs": [
+          0.02,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "batches": [
+          16,
+          64,
+          256
+        ],
+        "seeds": [
+          4
+        ],
+        "eps": 0.01,
+        "max_epochs": 3000,
+        "r": 0.05,
+        "K": 20,
+        "measurement_seed": 0,
+        "architecture": "64-ReLU-64-10",
+        "torch_version": "2.13.0+cpu",
+        "commit": "83b7c0d09fc6ca1009fba77b8bd0575be1bbb491",
+        "dirty": true,
+        "source_sha256": {
+          "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "bf3f6088de72f562d1d749b672fb99b58ca1d638429cc08e14f93f12a04828fb",
+          "mesures\\e3.py": "4fbed62d0a048bc6cdfedeeebe31d5ed4cab9a97074da5e15bce444acda9c860",
+          "mesures\\platitude.py": "f7d70b3b412e658d5e599a2abab4acf8334eef74d9604598c6eef8791e428ae5",
+          "experiment.py": "4883736c6fd969b99a533d8c6c33c5319339dbfccada53dd82be9007c8f4dbf8",
+          "mesures\\coupe_loss.py": "2449d49aa0162e046851679e4491072864f01e3568233d0a865f92a8655a79bf"
+        }
+      }
+    }
+  ],
+  "versions": {
+    "torch": "2.13.0",
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.11.0"
+  },
+  "source_note": "Seed 0 ran before adding the --seeds CLI argument; training and measurement code are identical across all seeds.",
+  "checkpoints_directory": "results/campagne_sami"
+}
