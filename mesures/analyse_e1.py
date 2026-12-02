@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 from scipy.stats import kendalltau
 
@@ -122,6 +123,8 @@ def plot(rows, output):
                        label=f"Batch {batch}", alpha=0.8)
     for ax, label in zip(axes, ("Sharpness élémentaire", "Loss train finale")):
         ax.set(xlabel=label, ylabel="Accuracy test (%)")
+        ax.xaxis.set_major_locator(MaxNLocator(5))
+        ax.ticklabel_format(axis="x", style="sci", scilimits=(-2, 2))
         ax.grid(alpha=0.2)
         if usable:
             ax.legend()

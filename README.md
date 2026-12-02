@@ -28,10 +28,15 @@ Les sévérités sont recalibrées sur la validation MNIST ; les valeurs Digits 
 Voir [les données et shifts](donnees/README.md) et [les mesures](mesures/README.md).
 
 **Archives Digits :** les résultats E1/E3 déjà versionnés dans `resultats/campagne_sami/`
-et `resultats/sami_e3/`, ainsi que le notebook `mesures/Sami_experiences.ipynb`,
+et `resultats/sami_e3/`, ainsi que le notebook archivé `mesures/archives/Sami_experiences_digits.ipynb`,
 décrivent les anciennes expériences Digits. Leurs conclusions ne sont pas des résultats MNIST.
-La campagne complète de 60 modèles doit être réentraînée sur MNIST ; les anciens poids
-à 64 entrées sont incompatibles. Les exemples théoriques 1D/2D restent valables.
+La campagne complète MNIST est maintenant exécutée : **60/60 modèles convergés**,
+poids et métriques vérifiés dans `resultats/mnist/`. Le notebook courant présente MNIST ;
+sa version antérieure est dans `mesures/archives/`. Les exemples théoriques 1D/2D restent valables.
+
+**Pour Saad : [modèles prêts et commandes E2](SAAD_MNIST.md).** Aucun réentraînement
+n'est nécessaire. E1 donne tau = −0,392, IC exploratoire [−0,535 ; −0,268] ;
+les limites et contrôles sont dans [mesures/README.md](mesures/README.md).
 
 Tests : `python -m unittest discover -v` (les tests de données utilisent MNIST et son cache local).
 

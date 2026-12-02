@@ -1,0 +1,2 @@
+# Préserver les octets des livrables scientifiques et leurs empreintes SHA-256.
+resultats/mnist/** -text whitespace=cr-at-eol

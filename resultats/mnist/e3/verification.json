@@ -1,0 +1,8 @@
+{
+  "reference_checkpoint": "seed0_lr0.1_batch16.pt",
+  "train_loss_error": 0.0,
+  "sharpness_error": 0.0,
+  "max_logit_error": 5.1514348342607263e-14,
+  "K": 20,
+  "dataset": "mnist"
+}

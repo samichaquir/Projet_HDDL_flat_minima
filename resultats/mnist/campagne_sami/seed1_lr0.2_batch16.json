@@ -1,0 +1,22 @@
+{
+  "seed": 1,
+  "lr": 0.2,
+  "batch_size": 16,
+  "train_loss": 0.009225303039550782,
+  "train_accuracy": 0.99696,
+  "val_loss": 0.1388804901123047,
+  "val_accuracy": 0.973,
+  "test_loss": 0.13385693244934083,
+  "test_accuracy": 0.9737,
+  "sharpness": 0.0012206120431987708,
+  "weight_norm": 41.96597916251826,
+  "updates": 59375,
+  "epochs": 19,
+  "converged": true,
+  "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+  "checkpoint": "seed1_lr0.2_batch16.pt",
+  "dataset": "mnist",
+  "checkpoint_sha256": "3c27e57e5e574a760beb06ed87215fff38e3f5c5c995ddd8af3d95849931d1a0",
+  "history_sha256": "b57c03e5d152ae0c0ccb77a47aff22275d08431d57e2d0efe15035b2b1e87a33",
+  "seconds": 47.453
+}

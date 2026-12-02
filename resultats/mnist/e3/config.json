@@ -1,0 +1,19 @@
+{
+  "dataset": "mnist",
+  "architecture": "784-ReLU-64-10",
+  "split_seed": 42,
+  "seed": 0,
+  "epochs": 16,
+  "train_loss": 0.0068583390712738035,
+  "converged": true,
+  "eps": 0.01,
+  "max_epochs": 3000,
+  "K": 20,
+  "r": 0.05,
+  "lr": 0.1,
+  "batch_size": 16,
+  "measurement_dtype": "float64",
+  "torch_version": "2.13.0+cpu",
+  "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+  "dirty": true
+}

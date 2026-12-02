@@ -1,0 +1,270 @@
+{
+  "dataset": "mnist",
+  "checkpoints_verified": 60,
+  "tolerance": 1e-07,
+  "split_sha256": {
+    "train": {
+      "x": "a3c21af7008094b04707e41894986d65935a33bdc8d94128811c554269c0152a",
+      "y": "8d092769602216a689c5aa7924df9f0c467fccdb1a5be9c805a206a47ca82da5"
+    },
+    "val": {
+      "x": "9bee4b81ef9f7eb6dab9d27ea34ca9671a601c97eac6af3e8bc1aa39984cf494",
+      "y": "f639a340f73cacaf5e3c456619d7b1975a31fec9b280b04f529fe855ee2ec031"
+    },
+    "test": {
+      "x": "bc9f8f501f39b3ca61f899a2f402edf2024bde012b73223431b6bd735e47a165",
+      "y": "2fd8de6bdb8d11780b4b96dc57847bcfe6953f7c32aa48bfcd8237c3b7847243"
+    }
+  },
+  "checks": [
+    {
+      "checkpoint": "seed0_lr0.02_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.02_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.02_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.05_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.05_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.05_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.1_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.1_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.1_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.2_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.2_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed0_lr0.2_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.02_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.02_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.02_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.05_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.05_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.05_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.1_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.1_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.1_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.2_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.2_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed1_lr0.2_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.02_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.02_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.02_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.05_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.05_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.05_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.1_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.1_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.1_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.2_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.2_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed2_lr0.2_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.02_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.02_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.02_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.05_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.05_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.05_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.1_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.1_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.1_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.2_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.2_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed3_lr0.2_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.02_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.02_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.02_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.05_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.05_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.05_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.1_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.1_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.1_batch256.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.2_batch16.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.2_batch64.pt",
+      "max_metric_error": 0.0
+    },
+    {
+      "checkpoint": "seed4_lr0.2_batch256.pt",
+      "max_metric_error": 0.0
+    }
+  ],
+  "python": "3.11.0",
+  "packages": {
+    "torch": "2.13.0",
+    "torchvision": "0.28.0",
+    "numpy": "1.26.4",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.0"
+  }
+}
