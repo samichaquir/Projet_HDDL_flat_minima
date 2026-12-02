@@ -1,0 +1,22 @@
+{
+  "validated_commit": "58bda1eb4631c63acf035172753f11877fbbbe19",
+  "method": "Fresh local git clone, fresh MNIST download, existing Python environment",
+  "checkpoints_verified": 60,
+  "unit_tests_passed": 28,
+  "e2_models": 1,
+  "e2_conditions": 9,
+  "e2_shift_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "e2_files_identical_to_original": {
+    "e2_runs.csv": true,
+    "e2_draws.csv": true,
+    "config.json": true
+  },
+  "report_pages": 4,
+  "report_dataset": "mnist"
+}
