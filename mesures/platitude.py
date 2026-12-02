@@ -3,7 +3,7 @@
 import math
 
 import torch
-from torch import nn
+from modeles.evaluation import evaluate
 
 
 @torch.no_grad()
@@ -33,7 +33,7 @@ def sharpness(model, data, r=0.05, K=20, seed=0, mode="element"):
     generator = torch.Generator(device="cpu").manual_seed(seed)
 
     def loss():
-        value = nn.functional.cross_entropy(model(x), y).item()
+        value = evaluate(model, (x, y))[0]
         if not math.isfinite(value):
             raise ValueError("Loss non finie pendant la mesure")
         return value

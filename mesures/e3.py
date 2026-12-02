@@ -14,6 +14,8 @@ import torch
 from torch import nn
 
 from experiment import load_data
+from modeles.mlp import build_mlp, ARCHITECTURE
+from modeles.evaluation import evaluate
 from mesures.platitude import sharpness
 
 
@@ -37,24 +39,25 @@ def reparameterize(model, scales):
     return transformed
 
 
-def train_mlp(seed=0, lr=0.1, batch_size=16, eps=0.01, max_epochs=3000):
+def train_mlp(seed=0, lr=0.1, batch_size=16, eps=0.01, max_epochs=3000, splits=None):
     """Entraîne le MLP autonome de Sami et retourne modèle, historique et splits."""
     torch.manual_seed(seed)
-    splits = load_data()
+    splits = load_data() if splits is None else splits
     x, y = splits[0]
-    model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    model = build_mlp()
     optimizer = torch.optim.SGD(model.parameters(), lr=lr)
     generator = torch.Generator().manual_seed(seed)
     history = []
     updates = 0
     for epoch in range(1, max_epochs + 1):
+        model.train()
         for indices in torch.randperm(len(x), generator=generator).split(batch_size):
             optimizer.zero_grad()
             nn.functional.cross_entropy(model(x[indices]), y[indices]).backward()
             optimizer.step()
             updates += 1
         with torch.no_grad():
-            train_loss = nn.functional.cross_entropy(model(x), y).item()
+            train_loss = evaluate(model, (x, y))[0]
         if not torch.isfinite(torch.tensor(train_loss)):
             raise ValueError("Loss non finie pendant l'entraînement")
         history.append(dict(epoch=epoch, updates=updates, train_loss=train_loss))
@@ -65,7 +68,7 @@ def train_mlp(seed=0, lr=0.1, batch_size=16, eps=0.01, max_epochs=3000):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results/e3"))
+    parser.add_argument("--output", type=Path, default=Path("results/mnist/e3"))
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--max-epochs", type=int, default=3000)
     parser.add_argument("--eps", type=float, default=0.01)
@@ -89,7 +92,7 @@ def main():
         logits = model(data[0])
     rows = []
     for span in (0, 1, 2):
-        scales = torch.logspace(-span, span, 64, dtype=torch.float64)
+        scales = torch.logspace(-span, span, model[0].out_features, dtype=torch.float64)
         transformed = reparameterize(model, scales)
         with torch.no_grad():
             difference = (transformed(data[0]) - logits).abs().max().item()
@@ -113,7 +116,7 @@ def main():
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    metadata = dict(seed=args.seed, epochs=epoch, train_loss=train_loss,
+    metadata = dict(dataset="mnist", architecture=ARCHITECTURE, split_seed=42, seed=args.seed, epochs=epoch, train_loss=train_loss,
                     converged=train_loss <= args.eps, eps=args.eps,
                     max_epochs=args.max_epochs, K=args.K, r=0.05, lr=0.1,
                     batch_size=16, measurement_dtype="float64", torch_version=torch.__version__,

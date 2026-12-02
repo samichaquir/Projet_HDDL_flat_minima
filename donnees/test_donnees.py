@@ -9,11 +9,12 @@ import numpy as np
 import torch
 
 from donnees.chargement import load_splits
-from donnees.shifts import KINDS, apply_shift
+from donnees.shifts import KINDS, apply_shift, apply_shift_param
 from experiment import load_data
 
 # Configuration temporaire fixe pour que les tests ne dépendent pas de la calibration.
 TEST_CONFIG = {
+    "dataset": "mnist", "status": "calibrated",
     "shifts": {
         "bruit": {
             "parametre": "sigma",
@@ -35,7 +36,7 @@ class DonneesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.splits = load_splits()
-        cls.x_val = cls.splits["val"][0]
+        cls.x_val = cls.splits["val"][0][:128]
         cls._tmpdir = tempfile.TemporaryDirectory()
         cls.config_path = Path(cls._tmpdir.name) / "shifts_test.json"
         cls.config_path.write_text(json.dumps(TEST_CONFIG), encoding="utf-8")
@@ -45,21 +46,44 @@ class DonneesTests(unittest.TestCase):
         cls._tmpdir.cleanup()
 
     def test_splits_identiques_a_experiment(self):
-        """Garantit une séparation 1077/360/360 stratifiée et identique à experiment.load_data."""
+        """Garantit une séparation 50000/10000/10000 stratifiée et identique à experiment.load_data."""
         ref_train, ref_val, ref_test = load_data()
-        attendus = [("train", ref_train, 1077), ("val", ref_val, 360), ("test", ref_test, 360)]
+        attendus = [("train", ref_train, 50000), ("val", ref_val, 10000), ("test", ref_test, 10000)]
 
         for nom, (ref_x, ref_y), taille in attendus:
             x, y = self.splits[nom]
-            self.assertEqual(tuple(x.shape), (taille, 64))
+            self.assertEqual(tuple(x.shape), (taille, 784))
             self.assertEqual(tuple(y.shape), (taille,))
             self.assertTrue(torch.equal(x, ref_x))
             self.assertTrue(torch.equal(y, ref_y))
             effectifs = torch.bincount(y, minlength=10)
-            self.assertTrue(torch.all(effectifs >= taille // 11))
+            self.assertTrue(torch.all(effectifs >= taille // 13))
+
+    def test_test_officiel_preserve(self):
+        from donnees.chargement import DATA_ROOT, MNIST
+        official = MNIST(DATA_ROOT, train=False, download=False)
+        x, y = self.splits["test"]
+        self.assertTrue(torch.equal(y, official.targets))
+        self.assertTrue(torch.equal(x, official.data.reshape(-1, 784).float() / 255))
+
+    def test_translation_pixels_et_bords(self):
+        x = torch.zeros(16, 28, 28)
+        x[:, 14, 14] = 1
+        out = apply_shift_param(x.reshape(16, 784), "translation", 3, 0).reshape(16, 28, 28)
+        positions = out.nonzero()
+        self.assertTrue(torch.all((positions[:, 1:] - 14).abs().sum(dim=1) == 3))
+        self.assertTrue(torch.equal(out.sum(dim=(1, 2)), torch.ones(16)))
+        self.assertEqual(apply_shift_param(x.reshape(16, 784), "translation", 28, 0).sum(), 0)
+        half = apply_shift_param(x.reshape(16, 784), "translation", 0.5, 0)
+        self.assertTrue(torch.allclose(half.sum(dim=1), torch.ones(16)))
+        self.assertEqual((half[0] == 0.5).sum(), 2)
+
+    def test_rejet_configuration_digits(self):
+        with self.assertRaisesRegex(ValueError, "Calibration MNIST"):
+            apply_shift(self.x_val, "bruit", 1, 0, Path(__file__).resolve().parents[1] / "configs/shifts_digits.json")
 
     def test_plage_valeurs(self):
-        """Garantit des images float32 de forme (N, 64) dans [0, 1] avant et après chaque shift."""
+        """Garantit des images float32 de forme (N, 784) dans [0, 1] avant et après chaque shift."""
         for x, y in self.splits.values():
             self.assertEqual(x.dtype, torch.float32)
             self.assertEqual(y.dtype, torch.long)

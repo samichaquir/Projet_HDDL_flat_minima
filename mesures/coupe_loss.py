@@ -3,7 +3,7 @@
 import copy
 import numpy as np
 import torch
-from torch import nn
+from modeles.evaluation import evaluate
 
 
 @torch.no_grad()
@@ -28,7 +28,7 @@ def loss_slice(model, data, alphas=None, seed=0):
     for alpha in alphas:
         for p, w, direction in zip(parameters, original, directions):
             p.copy_(w + float(alpha) * direction)
-        loss = nn.functional.cross_entropy(probe(x), y).item()
+        loss = evaluate(probe, (x, y))[0]
         if not np.isfinite(loss):
             raise ValueError("Loss non finie sur la coupe")
         rows.append(dict(alpha=float(alpha), loss=loss))

@@ -1,7 +1,7 @@
 """Calibration des sévérités des shifts sur le jeu de validation uniquement.
 
 Commande depuis la racine du dépôt :
-    ~/miniconda3/envs/modia/bin/python -m donnees.calibration
+    python -m donnees.calibration
 """
 
 import csv
@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
+from modeles.mlp import build_mlp, ARCHITECTURE
+from modeles.evaluation import evaluate
 
 from donnees.chargement import load_splits
 from donnees.shifts import apply_shift_param
@@ -30,34 +32,23 @@ REF_MAX_EPOCHS = 3000
 CIBLES_BAISSE_PTS = [5.0, 15.0, 30.0]
 GRAINES_CALIBRATION = list(range(10))
 
-# Grilles de recherche : bruit (sigma croissant), translation sous-pixel (d dans [0.05, 1]), contraste (c décroissant).
+# Grilles de recherche : bruit (sigma croissant), translation sous-pixel (d dans [0.1, 6]), contraste (c décroissant).
 GRILLES = {
     "bruit": ("sigma", [round(0.01 * i, 2) for i in range(1, 61)], True),
-    "translation": ("d", [round(0.01 * i, 2) for i in range(5, 101)], True),
+    "translation": ("d", [round(0.1 * i, 2) for i in range(1, 61)], True),
     "contraste": ("c", [round(1.0 - 0.01 * i, 2) for i in range(1, 99)], False),
 }
 
 
-@torch.no_grad()
-def evaluate(model, data):
-    """Calcule la cross-entropy moyenne et l'accuracy sur (x, y)."""
-    model.eval()
-    x, y = data
-    logits = model(x)
-    loss = nn.functional.cross_entropy(logits, y).item()
-    acc = (logits.argmax(dim=1) == y).float().mean().item()
-    return loss, acc
-
-
 def train_reference_model(train_data, lr=REF_LR, batch_size=REF_BATCH_SIZE,
                           eps=REF_EPS, max_epochs=REF_MAX_EPOCHS, seed=REF_SEED):
-    """Entraîne le MLP de référence 64-64-10 jusqu'à train_loss <= eps.
+    """Entraîne le MLP de référence 784-64-10 jusqu'à train_loss <= eps.
 
     Boucle locale provisoire, à remplacer par train_until (modeles/entrainement.py)
     dès qu'il sera disponible sur main.
     """
     torch.manual_seed(seed)
-    model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    model = build_mlp()
     optimizer = torch.optim.SGD(model.parameters(), lr=lr)
     generator = torch.Generator().manual_seed(seed)
     x, y = train_data
@@ -72,6 +63,8 @@ def train_reference_model(train_data, lr=REF_LR, batch_size=REF_BATCH_SIZE,
             loss.backward()
             optimizer.step()
         final_loss, final_acc = evaluate(model, train_data)
+        if epoch % 10 == 0:
+            print(f"Référence MNIST : epoch={epoch}, loss={final_loss:.5f}", flush=True)
         if final_loss <= eps:
             break
 
@@ -110,6 +103,8 @@ def calibrate():
     x_val, y_val = splits["val"]
 
     model, train_info = train_reference_model(train_data)
+    if train_info["train_loss"] > REF_EPS:
+        raise RuntimeError("Le modèle de référence n'a pas convergé ; calibration non publiée")
     val_loss, val_acc_ref = evaluate(model, (x_val, y_val))
     print(
         f"Modèle de référence : {train_info['epochs']} époques, "
@@ -145,6 +140,7 @@ def calibrate():
             kind_rows.append(row)
             all_rows.append(row)
 
+        print(f"Grille {kind} terminée", flush=True)
         selected = select_monotonic_triple(kind_rows, CIBLES_BAISSE_PTS, croissant)
         severites = {}
         print(f"\nShift '{kind}' ({param_name}) :")
@@ -170,8 +166,12 @@ def calibrate():
 
     config_data = {
         "date": date.today().isoformat(),
+        "dataset": "mnist",
+        "status": "calibrated",
+        "split_seed": 42,
+        "split_sizes": {key: len(value[1]) for key, value in splits.items()},
         "modele_ref": {
-            "architecture": "MLP 64-64-10 (ReLU)",
+            "architecture": ARCHITECTURE,
             "lr": REF_LR,
             "batch_size": REF_BATCH_SIZE,
             "seed": REF_SEED,
@@ -189,7 +189,7 @@ def calibrate():
     CONFIG_PATH.write_text(json.dumps(config_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     with CSV_PATH.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(all_rows[0]))
+        writer = csv.DictWriter(f, fieldnames=list(all_rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(all_rows)
 

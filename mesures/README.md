@@ -1,5 +1,11 @@
 # Travail de Sami
 
+Le code utilise MNIST (784 entrees, couche cachee de 64 neurones, 10 sorties).
+Les sorties sont dans `results/mnist/`. Les resultats versionnes et le notebook
+ci-dessous sont des **archives Digits** : la campagne MNIST de 60 modeles reste
+a executer. Les anciens checkpoints ne peuvent pas etre reutilises sur MNIST.
+Les mesures parcourent les donnees par lots pour limiter la memoire.
+
 Comme Mathys : les explications sont dans les notebooks et les fonctions dans les fichiers Python.
 
 ## À ouvrir
@@ -14,10 +20,10 @@ Depuis la racine du projet :
 ```bash
 python -m mesures.e3
 python -m mesures.campagne_sami
-python -m mesures.analyse_e1 --input results/campagne_sami/e1_runs.csv
+python -m mesures.analyse_e1 --input results/mnist/campagne_sami/e1_runs.csv
 ```
 
-La campagne lance 60 MLP et sauvegarde leurs poids dans `results/campagne_sami/`.
+La campagne lance 60 MLP et sauvegarde leurs poids dans `results/mnist/campagne_sami/`.
 Elle utilise l'entraînement de Sami en attendant le code commun de Mathys.
 
 ## Vérifier le code
@@ -50,12 +56,12 @@ une boule. Le mode `tenseur` sert de contre-exemple dans E3.
 
 ## Passer les modèles à Saad pour E2
 
-Les 60 poids et historiques sont conservés localement dans
-`results/campagne_sami/` (ignoré par Git). Un clone neuf doit les régénérer avec
+Après exécution de la campagne MNIST, les 60 poids et historiques seront dans
+`results/mnist/campagne_sami/` (ignoré par Git). Un clone neuf doit les générer avec
 la commande de campagne ci-dessus, ou recevoir ce dossier séparément.
-Le CSV versionné contient le nom du checkpoint de chaque essai.
+Le CSV produit contient le nom du checkpoint de chaque essai.
 
-Après intégration de la contribution de Saad (PR #20) :
+Après entraînement MNIST et calibration des shifts :
 
 ```python
 from donnees.chargement import load_splits
@@ -63,7 +69,7 @@ from donnees.shifts import apply_shift
 from mesures.checkpoints import load_mlp
 from experiment import evaluate
 
-model = load_mlp("results/campagne_sami/seed0_lr0.1_batch16.pt")
+model = load_mlp("results/mnist/campagne_sami/seed0_lr0.1_batch16.pt")
 x_test, y_test = load_splits()["test"]
 clean_accuracy = evaluate(model, (x_test, y_test))[1]
 shift_accuracy = sum(
@@ -76,9 +82,9 @@ drop = clean_accuracy - shift_accuracy
 Répéter pour les trois shifts et les trois sévérités, avec les mêmes graines
 pour chaque modèle. Les accuracies et la baisse sont des proportions ;
 multiplier par 100 pour obtenir des points de pourcentage. La calibration
-reste celle de Saad, sur validation. E2 et son interprétation restent à Saad.
+est refaite sur la validation MNIST avec `python -m donnees.calibration`. E2 et son interprétation restent à Saad.
 
-## Résultats à relire
+## Archives Digits à relire
 
 Les CSV et configurations conservés sont dans `resultats/campagne_sami/`
 et `resultats/sami_e3/`, les figures dans `figures/sami_*.png`.

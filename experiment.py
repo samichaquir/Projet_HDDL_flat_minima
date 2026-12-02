@@ -9,43 +9,22 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from sklearn.datasets import load_digits
-from sklearn.model_selection import train_test_split
+from donnees.chargement import load_splits
+from modeles.mlp import build_mlp
+from modeles.evaluation import evaluate
 from torch import nn
 
 
-def load_data():
-    # Petites images 8 x 8 incluses dans scikit-learn : aucun téléchargement.
-    digits = load_digits()
-    x = digits.data.astype(np.float32) / 16.0
-    y = digits.target
-    # Même séparation stratifiée pour toutes les expériences : 60 % / 20 % / 20 %.
-    x_train, x_test, y_train, y_test = train_test_split(
-        x, y, test_size=0.2, random_state=42, stratify=y
-    )
-    x_train, x_val, y_train, y_val = train_test_split(
-        x_train, y_train, test_size=0.25, random_state=42, stratify=y_train
-    )
-    return [
-        (torch.tensor(a), torch.tensor(b, dtype=torch.long))
-        for a, b in [(x_train, y_train), (x_val, y_val), (x_test, y_test)]
-    ]
-
-
-@torch.no_grad()
-def evaluate(model, data):
-    model.eval()
-    x, y = data
-    logits = model(x)
-    loss = nn.functional.cross_entropy(logits, y).item()
-    accuracy = (logits.argmax(dim=1) == y).float().mean().item()
-    return loss, accuracy
+def load_data(**kwargs):
+    """Interface historique partageant le chargement MNIST de donnees."""
+    splits = load_splits(**kwargs)
+    return [splits[name] for name in ("train", "val", "test")]
 
 
 def train(train_data, val_data, batch_size, seed, epochs):
     # Une graine donnée donne la même initialisation pour chaque taille de batch.
     torch.manual_seed(seed)
-    model = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    model = build_mlp()
     optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
     generator = torch.Generator().manual_seed(seed)
     x, y = train_data
@@ -134,7 +113,7 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--batches", type=int, nargs="+", default=[16, 128, 512])
     parser.add_argument("--perturbations", type=int, default=20)
-    parser.add_argument("--output", type=Path, default=Path("results"))
+    parser.add_argument("--output", type=Path, default=Path("results/mnist/prototype"))
     args = parser.parse_args()
     if args.epochs < 1 or args.perturbations < 1 or min(args.batches) < 1:
         parser.error("epochs, perturbations et batches doivent être positifs")

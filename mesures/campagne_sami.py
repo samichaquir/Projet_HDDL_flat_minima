@@ -12,7 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 
-from experiment import evaluate
+from experiment import evaluate, load_data
+from modeles.mlp import ARCHITECTURE
 from mesures.e3 import train_mlp
 from mesures.platitude import sharpness
 from mesures.coupe_loss import loss_slice
@@ -27,30 +28,35 @@ def save_csv(path, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results/campagne_sami"))
+    parser.add_argument("--output", type=Path, default=Path("results/mnist/campagne_sami"))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(5)))
+    parser.add_argument("--max-epochs", type=int, default=3000)
     args = parser.parse_args()
+    if args.max_epochs < 1:
+        parser.error("max-epochs doit être positif")
     if len(set(args.seeds)) != len(args.seeds) or min(args.seeds) < 0:
         parser.error("Les graines doivent être distinctes et positives ou nulles")
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     config = dict(lrs=[0.02, 0.05, 0.1, 0.2], batches=[16, 64, 256], seeds=args.seeds,
-                  eps=0.01, max_epochs=3000, r=0.05, K=20, measurement_seed=0,
-                  architecture="64-ReLU-64-10", torch_version=torch.__version__,
+                  eps=0.01, max_epochs=args.max_epochs, dataset="mnist", split_seed=42, r=0.05, K=20, measurement_seed=0,
+                  architecture=ARCHITECTURE, torch_version=torch.__version__,
                   commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                   dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()))
     config["source_sha256"] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in [Path(__file__), Path("mesures/e3.py"),
                                          Path("mesures/platitude.py"), Path("experiment.py"),
-                                         Path("mesures/coupe_loss.py")]}
+                                         Path("mesures/coupe_loss.py"), Path("donnees/chargement.py"),
+                                         Path("modeles/mlp.py"), Path("modeles/evaluation.py")]}
     (args.output / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
+    splits = load_data()
     rows = []
     for seed in config["seeds"]:
         for lr in config["lrs"]:
             for batch in config["batches"]:
                 name = f"seed{seed}_lr{lr}_batch{batch}"
-                model, history, splits = train_mlp(seed, lr, batch)
+                model, history, splits = train_mlp(seed, lr, batch, max_epochs=args.max_epochs, splits=splits)
                 train_loss, train_accuracy = evaluate(model, splits[0])
                 val_loss, val_accuracy = evaluate(model, splits[1])
                 test_loss, test_accuracy = evaluate(model, splits[2])

@@ -1,7 +1,7 @@
 """Génère la figure en grille illustrant les trois shifts sur la validation.
 
 Commande depuis la racine du dépôt :
-    ~/miniconda3/envs/modia/bin/python -m donnees.figure_shifts
+    python -m donnees.figure_shifts
 """
 
 import json
@@ -37,10 +37,10 @@ def _select_validation_examples(x_val, y_val, classes):
 
 
 def _compose_pair(x_pair):
-    """Assemble deux images 8x8 côte à côte avec un séparateur fin d'un pixel."""
-    img1 = x_pair[0].reshape(8, 8).numpy()
-    img2 = x_pair[1].reshape(8, 8).numpy()
-    sep = np.full((8, 1), np.nan, dtype=np.float32)
+    """Assemble deux images 28x28 côte à côte avec un séparateur fin d'un pixel."""
+    img1 = x_pair[0].reshape(28, 28).numpy()
+    img2 = x_pair[1].reshape(28, 28).numpy()
+    sep = np.full((28, 1), np.nan, dtype=np.float32)
     return np.concatenate([img1, sep, img2], axis=1)
 
 
@@ -57,6 +57,7 @@ def generate_figure(config_path=DEFAULT_CONFIG_PATH):
     cmap.set_bad(color="white")
 
     fig, axes = plt.subplots(3, 4, figsize=(5.8, 3.8), constrained_layout=True)
+    fig.suptitle("MNIST — shifts calibrés sur la validation", fontsize=10)
 
     for row_idx, kind in enumerate(("bruit", "translation", "contraste")):
         nom_shift, symbole = LABELS_SHIFTS[kind]

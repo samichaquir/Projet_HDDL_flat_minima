@@ -132,8 +132,8 @@ def plot(rows, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("resultats/e1_runs.csv"))
-    parser.add_argument("--output", type=Path, default=Path("results/analyse_e1"))
+    parser.add_argument("--input", type=Path, default=Path("results/mnist/campagne_sami/e1_runs.csv"))
+    parser.add_argument("--output", type=Path, default=Path("results/mnist/analyse_e1"))
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--eps", type=float, default=0.01)

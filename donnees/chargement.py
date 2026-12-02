@@ -1,33 +1,36 @@
-"""Chargement commun du jeu de données digits (séparation 60 / 20 / 20)."""
+"""MNIST : 50 000 images train, 10 000 validation, 10 000 test officiel."""
+
+from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
+from torchvision.datasets import MNIST
+
+DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
+INPUT_DIM = 28 * 28
+DATASET = "mnist"
 
 
-def load_splits():
-    """Charge digits en trois ensembles stratifiés identiques à experiment.load_data.
+def load_splits(root=DATA_ROOT, download=True, validation_size=10000, split_seed=42):
+    """Retourne train/val/test : x float32 (N, 784) / 255, y int64.
 
-    Retourne un dictionnaire {"train": (x, y), "val": (x, y), "test": (x, y)}
-    avec x en float32 de forme (N, 64) dans [0, 1] et y en int64 de forme (N,).
+    Seul le train officiel est partagé (stratification, graine fixe).
+    Le test officiel reste intact. Le téléchargement est mis en cache dans root.
+    Les tenseurs retournés sont indépendants à chaque appel.
     """
-    digits = load_digits()
-    # Les niveaux de gris de digits sont des entiers entre 0 et 16.
-    x = digits.data.astype(np.float32) / 16.0
-    y = digits.target
+    train = MNIST(root=root, train=True, download=download)
+    test = MNIST(root=root, train=False, download=download)
+    train_idx, val_idx = train_test_split(
+        np.arange(len(train.targets)), test_size=validation_size,
+        random_state=split_seed, stratify=train.targets.numpy(),
+    )
 
-    # Séparation stratifiée reproductible : 20 % pour le test, puis 25 % du reste
-    # (soit 20 % du total) pour la validation -> 60 % / 20 % / 20 %.
-    x_train, x_test, y_train, y_test = train_test_split(
-        x, y, test_size=0.2, random_state=42, stratify=y
-    )
-    x_train, x_val, y_train, y_val = train_test_split(
-        x_train, y_train, test_size=0.25, random_state=42, stratify=y_train
-    )
+    def tensors(images, labels):
+        return images.reshape(-1, INPUT_DIM).float().div_(255), labels.long().clone()
 
     return {
-        "train": (torch.tensor(x_train), torch.tensor(y_train, dtype=torch.long)),
-        "val": (torch.tensor(x_val), torch.tensor(y_val, dtype=torch.long)),
-        "test": (torch.tensor(x_test), torch.tensor(y_test, dtype=torch.long)),
+        "train": tensors(train.data[train_idx], train.targets[train_idx]),
+        "val": tensors(train.data[val_idx], train.targets[val_idx]),
+        "test": tensors(test.data, test.targets),
     }
