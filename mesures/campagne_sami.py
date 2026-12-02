@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import time
 
 import matplotlib
 matplotlib.use("Agg")
@@ -21,7 +22,7 @@ from mesures.coupe_loss import loss_slice
 
 def save_csv(path, rows):
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -31,6 +32,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("results/mnist/campagne_sami"))
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(5)))
     parser.add_argument("--max-epochs", type=int, default=3000)
+    parser.add_argument("--resume", action="store_true", help="Reprendre les runs complets vérifiés")
     args = parser.parse_args()
     if args.max_epochs < 1:
         parser.error("max-epochs doit être positif")
@@ -49,13 +51,39 @@ def main():
                                          Path("mesures/platitude.py"), Path("experiment.py"),
                                          Path("mesures/coupe_loss.py"), Path("donnees/chargement.py"),
                                          Path("modeles/mlp.py"), Path("modeles/evaluation.py")]}
-    (args.output / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
+    config_path = args.output / "config.json"
+    if config_path.exists():
+        if not args.resume:
+            parser.error("Dossier déjà utilisé : fournir --resume ou un nouveau --output")
+        previous = json.loads(config_path.read_text(encoding="utf-8"))
+        for key in ("lrs", "batches", "seeds", "eps", "max_epochs", "r", "K",
+                    "measurement_seed", "dataset", "split_seed", "architecture",
+                    "torch_version", "source_sha256"):
+            if previous.get(key) != config[key]:
+                parser.error(f"Reprise incompatible : {key}")
+        config = previous
+    else:
+        config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     splits = load_data()
     rows = []
     for seed in config["seeds"]:
         for lr in config["lrs"]:
             for batch in config["batches"]:
                 name = f"seed{seed}_lr{lr}_batch{batch}"
+                record = args.output / f"{name}.json"
+                checkpoint = args.output / f"{name}.pt"
+                if args.resume and record.exists():
+                    row = json.loads(record.read_text(encoding="utf-8"))
+                    if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != row["checkpoint_sha256"]:
+                        raise ValueError(f"Checkpoint altéré : {checkpoint}")
+                    if hashlib.sha256((args.output / f"{name}_history.csv").read_bytes()).hexdigest() != row["history_sha256"]:
+                        raise ValueError(f"Historique altéré : {name}")
+                    rows.append(row)
+                    save_csv(args.output / "e1_runs.csv", rows)
+                    print(f"Reprise : {name} déjà complet", flush=True)
+                    continue
+                started = time.monotonic()
+                print(f"Début {name}", flush=True)
                 model, history, splits = train_mlp(seed, lr, batch, max_epochs=args.max_epochs, splits=splits)
                 train_loss, train_accuracy = evaluate(model, splits[0])
                 val_loss, val_accuracy = evaluate(model, splits[1])
@@ -70,9 +98,9 @@ def main():
                            sharpness=sharpness(model, data, seed=0),
                            weight_norm=sum(p.square().sum().item() for p in model.parameters())**0.5,
                            updates=history[-1]["updates"], epochs=history[-1]["epoch"],
-                           converged=train_loss <= 0.01, commit=config["commit"], checkpoint=f"{name}.pt")
-                rows.append(row)
-                save_csv(args.output / "e1_runs.csv", rows)
+                           converged=train_loss <= 0.01, commit=config["commit"], checkpoint=f"{name}.pt",
+                           dataset="mnist", checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+                           history_sha256=hashlib.sha256((args.output / f"{name}_history.csv").read_bytes()).hexdigest())
                 if seed == 0 and lr == 0.1 and batch == 16:
                     curve = loss_slice(model, data)
                     save_csv(args.output / "coupe_loss.csv", curve)
@@ -84,7 +112,11 @@ def main():
                     ax.grid(alpha=0.2)
                     fig.savefig(args.output / "coupe_loss.png", dpi=180)
                     plt.close(fig)
-                print(f"{len(rows)}/{12*len(args.seeds)} {name}: loss={train_loss:.5f}, test={test_accuracy:.4f}", flush=True)
+                row["seconds"] = round(time.monotonic() - started, 3)
+                record.write_text(json.dumps(row, indent=2), encoding="utf-8")
+                rows.append(row)
+                save_csv(args.output / "e1_runs.csv", rows)
+                print(f"{len(rows)}/{12*len(args.seeds)} {name}: epochs={row['epochs']}, loss={train_loss:.5f}, test={test_accuracy:.4f}, seconds={row['seconds']}", flush=True)
 
 
 if __name__ == "__main__":
