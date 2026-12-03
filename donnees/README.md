@@ -164,10 +164,15 @@ multiples).
 
 - **Paradoxe de Simpson et lien avec H2 :** en global, H2 semble validée ($\tau = +0{,}542$,
   écart de $+7{,}97$ pts entre le tiers le plus pointu et le tiers le plus plat, et jusqu'à
-  $+18{,}70$ pts sur Contraste S3). Toutefois, ce lien est porté par les hyperparamètres :
+  $+18{,}70$ pts sur Contraste S3). Toutefois, ce lien suit surtout le régime d'optimisation :
   $\eta / B$ ($\tau = -0{,}632$) et $\|w\|_2$ ($\tau = -0{,}603$) prédisent mieux la baisse
-  moyenne que la sharpness, et **à $(\eta, B)$ simultanément fixés, le signe s'inverse**
-  ($\tau_{\text{strat}} = -0{,}367$, IC $[-0{,}667\,;\, -0{,}042]$).
+  moyenne que la sharpness. À $\eta$ seul fixé ou à $B$ seul fixé, $\tau$ reste positif
+  (jusqu'à $+0{,}600$), ce qui est cohérent puisque $\eta / B$ varie encore dans ces groupes.
+  Seul le $\tau$ stratifié à $(\eta, B)$ **simultanément** fixés s'inverse
+  ($\tau_{\text{strat}} = -0{,}367$, IC $[-0{,}667\,;\, -0{,}042]$) : la borne de l'IC est
+  proche de 0, chaque cellule ne compte que 5 graines, et le signe est positif pour la
+  translation. Les résultats **ne soutiennent donc pas H2 au-delà de $(\eta, B)$** : à
+  hyperparamètres fixés, le lien est faible et plutôt de signe opposé.
 - **Contrôle `shifted_accuracy` :** en valeur absolue, $|\tau(S_r, \text{acc. shiftée})|$ est
   légèrement plus fort que $|\tau(S_r, \text{baisse})|$ ($0{,}550$ contre $0{,}542$), surtout
   sur Translation S1 ($0{,}531$ contre $0{,}437$), où l'amplitude de baisse ($0{,}90$ pt) est
@@ -182,3 +187,8 @@ multiples).
   sur 5 graines d'entraînement seulement (test fixe). Les shifts sont synthétiques et calibrés
   sur un modèle de référence unique ; enfin, $\eta/B$ étant fortement corrélé à la sharpness,
   ces mesures restent purement corrélationnelles et n'établissent aucune relation causale.
+- **Intervalles de confiance exploratoires :** le bootstrap par graines tire certaines graines
+  plusieurs fois, ce qui duplique des modèles identiques et gonfle $|\tau|$. Les IC sont donc
+  asymétriques (l'estimation est souvent proche de la borne intérieure) et doivent être lus
+  comme exploratoires ; la méthode est la même qu'en E1, ce qui garde les deux expériences
+  comparables.
