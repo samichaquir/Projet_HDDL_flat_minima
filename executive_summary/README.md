@@ -16,8 +16,12 @@ aucun entraînement. `chiffres.tex` et `figures/synthese.png` sont aussi fournis
 compiler directement. Pour Overleaf, importer ce dossier et choisir
 `Executive_Summary.tex` comme document principal.
 
-Les études complémentaires de Mathys sont sur sa
-[branche au commit 8dac260](https://github.com/samichaquir/Projet_HDDL_flat_minima/tree/8dac260).
+Les études complémentaires de Mathys sont dans
+[theorie/courbure_2d_hessienne.ipynb](../theorie/courbure_2d_hessienne.ipynb),
+[modeles/complement_batch_a_mises_a_jour_fixees.ipynb](../modeles/complement_batch_a_mises_a_jour_fixees.ipynb),
+[modeles/complement_mlp_cnn_shifts.ipynb](../modeles/complement_mlp_cnn_shifts.ipynb) et
+[modeles/complement_convergence_cout.ipynb](../modeles/complement_convergence_cout.ipynb)
+(synthèse dans [parties/complements_mathys.tex](parties/complements_mathys.tex)).
 Leur protocole diffère de la campagne commune ; elles ne sont pas fusionnées
 numériquement avec E1/E2. Le résumé ne revendique pas leur validation complète.
 

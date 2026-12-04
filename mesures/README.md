@@ -1,7 +1,7 @@
 # Mesures, E1 et E3 — contribution de Sami
 
 **60 MLP MNIST entraînés, convergés et vérifiés.** Le
-[notebook](Sami_experiences.ipynb) présente la théorie, les figures et les limites.
+[notebook](e1_e3_mnist.ipynb) présente la théorie, les figures et les limites.
 Le [protocole commun](../PROTOCOLE.md) fixe données, entraînement et statistiques.
 
 ## Résultats
@@ -39,7 +39,7 @@ transformations, pas toutes les réparamétrisations.
 - `resultats/mnist/campagne_sami/` : poids, historiques, métriques, coupe et manifeste.
 - `resultats/mnist/analyse_e1/` : associations, contrôles et figure.
 - `resultats/mnist/e3/` : contrôle complet et vérification contre le checkpoint E1.
-- `theorie/Sami_step1.ipynb` : théorie 1D et lien avec la Hessienne 2D.
+- `theorie/minima_1d.ipynb` : théorie 1D et lien avec la Hessienne 2D.
 
 ```bash
 python -m mesures.livraison_mnist --verify-only
@@ -60,6 +60,6 @@ sont reproduites à 1e-7 près et leurs empreintes sont enregistrées.
 
 Les dépendances des notebooks sont dans `requirements-notebooks.txt` ;
 `python -m mesures.generer_notebook_mnist` reconstruit le notebook.
-Les résultats Digits restent [archivés](archives/Sami_experiences_digits.ipynb).
-E2 est livré par Saad : [résultats](../donnees/README.md), [commandes](../SAAD_MNIST.md).
+Les résultats Digits restent [archivés](archives/e1_e3_digits.ipynb).
+E2 est livré par Saad : [résultats](../donnees/README.md), [commandes](../donnees/README.md#reproduire-e2).
 La synthèse collective est dans [Executive_Summary.pdf](../Executive_Summary.pdf).

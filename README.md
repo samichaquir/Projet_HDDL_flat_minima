@@ -29,7 +29,7 @@ MNIST est téléchargé dans `data/` au premier chargement. Les versions utilis�
 sont fixées dans `requirements-mnist-lock.txt` (Python 3.11, CPU).
 
 Les **60 checkpoints et résultats finaux sont versionnés** dans `resultats/mnist/`.
-Pour reproduire E2 sans réentraîner, voir [le guide](SAAD_MNIST.md).
+Pour reproduire E2 sans réentraîner, voir [le guide](donnees/README.md#reproduire-e2).
 La calibration dans `configs/shifts.json` est déjà faite et doit rester figée.
 Les relances locales vont dans `results/`, ignoré par Git.
 

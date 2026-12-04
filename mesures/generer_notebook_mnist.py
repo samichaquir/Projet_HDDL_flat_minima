@@ -131,7 +131,7 @@ n'implique pas la robustesse aux images : c'est la question E2 de Saad.
         md("""## 8. Livraison à Saad et reproduction
 
 Les 60 poids sont versionnés dans `resultats/mnist/campagne_sami/`, avec leurs SHA-256,
-historiques et métriques vérifiées. Voir [SAAD_MNIST.md](../SAAD_MNIST.md).
+historiques et métriques vérifiées. Voir [donnees/README.md](../donnees/README.md#reproduire-e2).
 
 ```bash
 python -m mesures.livraison_mnist --verify-only
@@ -155,7 +155,7 @@ Sa relecture humaine et la répétition de l'oral restent des étapes du groupe.
     ])
     notebook.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     notebook.metadata["language_info"] = {"name": "python"}
-    nbf.write(notebook, ROOT / "mesures/Sami_experiences.ipynb")
+    nbf.write(notebook, ROOT / "mesures/e1_e3_mnist.ipynb")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 # fonctions de l'étape 2 réutilisées telles quelles
-from mathys_utils2 import load_mnist, MLP, evaluate, get_params, set_params, hessian_lambda_max
+from utils_batch import load_mnist, MLP, evaluate, get_params, set_params, hessian_lambda_max
 
 
 COUL_TRAIN = "#5b4bc4"
@@ -575,7 +575,7 @@ def _tableau_plotly(t):
     return np.asarray(t, dtype=float)
 
 
-def charge_resultats_notebook(chemin="Mathys_step3.ipynb", cache="resultats_step3.json"):
+def charge_resultats_notebook(chemin="complement_mlp_cnn_shifts.ipynb", cache="resultats_step3.json"):
     """Reconstruit les résultats de la grille (sections 3.1 à 3.4) à partir des sorties
     DÉJÀ ENREGISTRÉES dans le notebook, sans réentraîner ni réévaluer aucun modèle :
     - coupes L_train et L_test (même direction dir_seed = 0) : données des figures

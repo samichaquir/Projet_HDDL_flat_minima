@@ -20,7 +20,7 @@
 Pour répondre, on suit une démarche en trois temps : définir et mesurer la platitude, trouver un moyen d'obtenir des minima plus ou moins plats (la taille de batch de SGD), puis comparer leur généralisation sur des jeux de test modifiés.
 
 \section*{Étape 1 : théorie et protocole}
-\subsection*{1.3 Étudier la courbure en 2D et la Hessienne \textnormal{[Mathys\_step1.ipynb]}}
+\subsection*{1.3 Étudier la courbure en 2D et la Hessienne \textnormal{[courbure\_2d\_hessienne.ipynb]}}
 Un modèle jouet (convolution $1\times1$ puis pooling global) donne exactement
 $L(\theta_1,\theta_2) = 0{,}1\,\theta_1^2 + 10\,\theta_2^2$ : le minimum est plat selon $\theta_1$ et raide selon $\theta_2$. Au minimum, $\nabla L = 0$, donc toute la forme est portée par la Hessienne $H = \nabla^2 L$. On en tire les mesures de platitude :
 \[
@@ -29,7 +29,7 @@ $L(\theta_1,\theta_2) = 0{,}1\,\theta_1^2 + 10\,\theta_2^2$ : le minimum est pla
 À pas égal, la loss monte beaucoup plus vite dans la direction propre de $\lambda_{\max}$. On sait mesurer la platitude ; il faut maintenant le faire sur un vrai réseau.
 
 \section*{Étape 2 : fiabiliser la première expérience}
-\subsection*{2.3 Comparer les batchs à nombre de mises à jour fixé \textnormal{[Mathys\_step2.ipynb]}}
+\subsection*{2.3 Comparer les batchs à nombre de mises à jour fixé \textnormal{[complement\_batch\_a\_mises\_a\_jour\_fixees.ipynb]}}
 Un MLP $784\to256\to256\to10$ est entraîné sur MNIST par SGD pour plusieurs tailles de batch $B$, avec le même nombre de mises à jour $T$, le même pas $\eta$ et la même initialisation :
 \[
 \theta_{t+1} = \theta_t - \eta\, g_t, \qquad g_t = \frac{1}{B}\sum_{i\in\mathcal B_t} \nabla_\theta\, \ell\big(f_{\theta_t}(x_i),y_i\big).
@@ -37,7 +37,7 @@ Un MLP $784\to256\to256\to10$ est entraîné sur MNIST par SGD pour plusieurs ta
 Seul le bruit de $g_t$ change. Tous les modèles atteignent une loss d'entraînement comparable. La forme du minimum est étudiée par la coupe $\alpha \mapsto L_{\text{train}}(\theta^*+\alpha d)$ (direction $d$ normalisée par filtre) et par la largeur $w = \alpha_+ - \alpha_-$ de la région où $L_{\text{train}} \le E_{\text{tol}}$. $H$ n'est jamais stockée : on calcule $\lambda_{\max}$ par puissance itérée ($v \leftarrow Hv/\|Hv\|$) et $\mathrm{tr}(H) = \mathbb E[v^\top H v]$ par l'estimateur de Hutchinson. Résultat : plus $B$ est petit, plus le minimum est plat, et plus l'écart de généralisation est faible. Il faut le vérifier sur une autre architecture et plusieurs graines.
 
 \section*{Étape 3 : campagne MLP et CNN}
-\subsection*{3.3 Entraîner le petit CNN sur CPU \textnormal{[Mathys\_step3.ipynb]}}
+\subsection*{3.3 Entraîner le petit CNN sur CPU \textnormal{[complement\_mlp\_cnn\_shifts.ipynb]}}
 On ajoute un petit CNN et on croise 2 architectures, 2 tailles de batch et 3 graines. L'effet se confirme : à petit batch, $\lambda_{\max}$ est plus faible et $w$ plus grande, pour le MLP comme pour le CNN. Le CNN le plus plat et le plus pointu sont ensuite évalués sur des tests shiftés (bruit, translation, contraste) à trois sévérités, via l'écart
 \[
 G = L_{\text{test}}(\theta^*) - L_{\text{train}}(\theta^*).
@@ -45,7 +45,7 @@ G = L_{\text{test}}(\theta^*) - L_{\text{train}}(\theta^*).
 Sur le test propre, les deux modèles ont la même accuracy, mais $G$ reste plus faible pour le minimum plat sur les tests shiftés. La translation les distingue mal, car le CNN est presque invariant à un décalage d'un pixel. Limite : à $B$ fixé, $w$ ne prédit pas $G$ modèle par modèle. Les minima comparés n'ont ni la même hauteur ni le même coût : il faut contrôler ces deux facteurs.
 
 \section*{Étape 4 : analyse et contrôles}
-\subsection*{4.3 Contrôler la convergence et le coût des comparaisons \textnormal{[mathys\_step4.ipynb]}}
+\subsection*{4.3 Contrôler la convergence et le coût des comparaisons \textnormal{[complement\_convergence\_cout.ipynb]}}
 On sépare la convergence, la loss atteinte et le coût de calcul, et on ajoute un jeu de validation disjoint du train et du test. Deux expériences :
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \textbf{A : même nombre d'époques $E$.} Tous les modèles voient $E\,n$ exemples, mais font $T = E\,\lceil n/B\rceil$ mises à jour : un grand batch fait beaucoup moins de pas et s'entraîne plus vite.
