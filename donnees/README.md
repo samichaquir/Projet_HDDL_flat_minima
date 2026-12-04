@@ -1,87 +1,77 @@
-# Donnees MNIST et shifts E2
+# Données et robustesse E2 — MNIST
 
-## Chargement commun
+E2 évalue les **60 MLP convergés**, sans réentraînement, sous neuf conditions
+(bruit, translation, contraste × trois sévérités). Voir le
+[protocole commun](../PROTOCOLE.md) et les [commandes de reproduction](../SAAD_MNIST.md).
 
-```python
-from donnees.chargement import load_splits
-splits = load_splits()  # telechargement initial, puis cache data/
-x_train, y_train = splits["train"]  # (50000, 784), (50000,)
-x_val, y_val = splits["val"]        # (10000, 784), (10000,)
-x_test, y_test = splits["test"]     # (10000, 784), (10000,)
-```
+## Données et transformations
 
-MNIST est charge avec `torchvision.datasets.MNIST`. Les pixels 28 x 28
-sont aplatis en float32 dans [0, 1] (division par 255) ; les labels sont int64.
-Le train officiel est partage de facon stratifiee (graine 42), le test officiel
-reste intact. `experiment.load_data()` appelle ce meme chargeur.
-`root`, `download=False`, `validation_size` et `split_seed` sont configurables.
-Le protocole commun conserve les valeurs par defaut pour comparer les modeles.
-Documentation : [MNIST dans torchvision](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html).
+`donnees.chargement.load_splits()` retourne les couples `(x, y)` pour train,
+validation et test : respectivement 50 000, 10 000 et 10 000 images.
+Pixels /255, forme `(N, 784)`, labels entiers ; split stratifié de graine 42.
+Le test officiel est intact. Le cache local est `data/`.
 
-## Transformations
+`donnees.shifts.apply_shift(x, kind, severity, seed)` conserve la forme,
+les entrées et le RNG global. La sévérité zéro est l'identité.
 
-```python
-from donnees.shifts import apply_shift
-x_shifted = apply_shift(x_test, kind="bruit", severity=2, seed=0)
-```
+- **Bruit :** gaussien d'écart-type σ, avec clipping dans [0, 1].
+- **Translation :** direction cardinale aléatoire par image, interpolation
+  sous-pixel et remplissage par zéro, sans bouclage.
+- **Contraste :** `m + c * (x - m)`, m étant la moyenne des pixels de l'image.
 
-- Entrees CPU (N, 784), sorties de meme forme, dans [0, 1].
-- Bruit : bruit gaussien d'ecart-type sigma, puis clipping.
-- Translation : deplacement de d pixels, direction tiree par image parmi
-  haut/bas/gauche/droite. Interpolation entre les deux deplacements entiers
-  voisins et remplissage par zero, sans bouclage. d peut depasser un pixel.
-- Contraste : `m + c * (x - m)`, m etant la moyenne de chaque image.
-- Severite 0 : copie identique ; severites 1/2/3 : valeurs calibrees.
-- Entrees et generateurs aleatoires globaux preserves.
+Les labels sont conservés, sous l'hypothèse que les chiffres restent lisibles.
+Ces corruptions ne garantissent pas à elles seules un covariate shift strict.
+Tous les modèles voient les mêmes images pour les graines de shift 0..4.
+Les répétitions du contraste, déterministe, sont identiques.
 
-Tous les modeles E2 utilisent les memes graines de shift (0 a 4), puis on
-moyenne leurs accuracies. Les transformations ne changent pas les labels.
-Cela suppose que le chiffre reste reconnaissable aux severites retenues.
+## Calibration déjà livrée
 
-## Calibration sur MNIST
+`configs/shifts.json` est **figé pour E2**. La référence (lr 0,1, batch 64,
+graine 0) atteint une loss train de 0,009670 en 42 époques et 97,50 % d'accuracy
+validation. Les cibles de baisse 5, 15 et 30 points sont approchées sur la
+validation uniquement, avec dix graines ; aucun réglage n'utilise le test.
 
-```bash
-python -m donnees.calibration
-python -m donnees.figure_shifts
-python -m unittest donnees.test_donnees -v
-```
+| Transformation | Paramètres S1 / S2 / S3 | Baisses validation (points) |
+|---|---|---|
+| Bruit σ | 0,18 / 0,26 / 0,35 | 4,79 / 15,56 / 29,33 |
+| Translation d (pixels) | 1,3 / 1,9 / 2,5 | 4,87 / 15,18 / 29,06 |
+| Contraste c | 0,51 / 0,41 / 0,34 | 5,13 / 15,49 / 28,92 |
 
-Reference : MLP 784-ReLU-64-10, SGD lr=0.1, batch=64, graine 0,
-arret a loss train <= 0.01 (plafond 3000 epoques). La calibration refuse de
-publier ses resultats si ce seuil n'est pas atteint. Les cibles sont des baisses
-de 5, 15 et 30 points d'accuracy sur la validation uniquement, avec 10 graines.
-Les ecarts aux cibles sont conserves : ce sont des approximations.
-La grille de translation couvre 0.1 a 6 pixels pour la resolution MNIST.
+`python -m donnees.calibration` recalcule et remplace cette calibration : ce
+n'est pas une étape préalable à E2. Un autre environnement peut déplacer le choix
+d'une sévérité. La grille visuelle est dans `figures/shifts_grille.png`.
+Les configurations Digits sont archivées et rejetées par le pipeline MNIST.
 
-Sorties : `configs/shifts.json` (dataset et statut verifies avant utilisation),
-`resultats/calibration_shifts.csv`, `figures/shifts_grille.png` et `.pdf`.
-Ces valeurs dependent du modele de reference ; elles sont appliquees telles
-quelles aux autres modeles, sans recalibration sur le test.
+## Résultats E2
 
-## Archives Digits
+Critère principal : baisse moyenne d'accuracy sur les neuf conditions, par modèle.
+Les données et statistiques complètes sont dans `resultats/mnist/e2/` :
+540 lignes agrégées, 2 700 évaluations et `e2_statistics.json`.
 
-La calibration precedente reste dans `configs/shifts_digits.json`,
-`resultats/digits/calibration_shifts.csv` et `figures/digits/shifts_grille.*`.
-Elle n'est pas compatible avec MNIST et `apply_shift` la refuse.
+| Association avec la sharpness | Global : τ [IC exploratoire 95 %] | Même lr et batch : τ stratifié [IC] |
+|---|---|---|
+| Baisse moyenne | +0,542 [+0,478 ; +0,789] | −0,367 [−0,667 ; −0,042] |
+| Accuracy modifiée moyenne | −0,550 [−0,792 ; −0,481] | +0,350 [0 ; +0,667] |
 
-## Label shift (traité analytiquement)
+Le tiers le plus plat perd en moyenne **14,56 points**, contre **22,53** pour le
+plus pointu. Mais l'association change de signe à lr et batch simultanément fixés.
+H2 n'est donc pas soutenue au-delà des hyperparamètres dans cette grille.
+Les résultats par transformation diffèrent : pour la baisse, le τ stratifié vaut
++0,383 en translation S1 ; les neuf comparaisons restent secondaires.
 
-Dans un *label shift*, la distribution conditionnelle des images sachant la
-classe reste inchangée ($p'(x \mid y) = p(x \mid y)$), mais les proportions des
-classes passent de $\pi = (\pi_0, \dots, \pi_{K-1})$ à $\pi' = (\pi'_0, \dots, \pi'_{K-1})$.
+η/B et la norme des poids ont des associations globales plus fortes en valeur
+absolue avec la baisse (τ = −0,632 et −0,603) que la sharpness. Cela ne démontre
+pas une meilleure prédiction hors échantillon ni une explication causale.
 
-Soit $f$ un classifieur fixé et $\mathrm{acc}_k = \mathbb{P}(f(X) = k \mid Y = k)$
-son accuracy sur la classe $k$. Comme $p'(x \mid y = k) = p(x \mid y = k)$,
-chaque $\mathrm{acc}_k$ est identique sous la nouvelle distribution. Par la
-formule des probabilités totales :
+Les IC rééchantillonnent les cinq graines d'entraînement entières, 2 000 fois,
+sur un test fixe. Ils sont exploratoires et parfois asymétriques ; les comparaisons
+multiples ne sont pas corrigées. Le changement de signe est compatible avec un
+effet de confusion des hyperparamètres, sans l'identifier causalement.
+Figures : `figures/e2_tau.png`, `figures/e2_scatter.png` et `figures/e2_scatter_es.png`.
 
-$$\mathrm{acc}' = \mathbb{P}'(f(X) = Y) = \sum_{k=0}^{K-1} \mathbb{P}'(Y = k)\,\mathbb{P}'(f(X) = k \mid Y = k) = \sum_{k=0}^{K-1} \pi'_k\,\mathrm{acc}_k.$$
+## Label shift : résultat analytique
 
-De plus, l'accuracy équilibrée (*balanced accuracy*) est strictement invariante :
-
-$$\mathrm{bacc}' = \frac{1}{K}\sum_{k=0}^{K-1} \mathrm{acc}_k = \mathrm{bacc}.$$
-
-**Conséquence pour le protocole :** rééchantillonner le jeu de test selon de
-nouvelles proportions $\pi'$ ne produit aucune information nouvelle par rapport
-au vecteur des accuracies par classe $(\mathrm{acc}_k)_k$ déjà calculable sur
-le test propre. Le label shift ne nécessite donc pas d'expérience séparée.
+Si les proportions des classes changent mais pas p(x|y), l'accuracy devient
+la somme des accuracies par classe pondérées par les nouvelles proportions.
+La balanced accuracy reste leur moyenne non pondérée et ne change pas.
+Aucune expérience séparée de label shift n'est revendiquée.

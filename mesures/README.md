@@ -1,106 +1,65 @@
-# Contribution Sami — MNIST terminée et livrée
+# Mesures, E1 et E3 — contribution de Sami
 
-**60 MLP entraînés, 60 convergés, 60 checkpoints rechargés et vérifiés.**
-E1, les mesures de platitude, la coupe de loss et E3 complet sont exécutés sur MNIST.
-Le [notebook](Sami_experiences.ipynb) présente la théorie, les vrais résultats et leurs limites.
-Pour Saad, l'entrée pratique est [SAAD_MNIST.md](../SAAD_MNIST.md).
+**60 MLP MNIST entraînés, convergés et vérifiés.** Le
+[notebook](Sami_experiences.ipynb) présente la théorie, les figures et les limites.
+Le [protocole commun](../PROTOCOLE.md) fixe données, entraînement et statistiques.
 
 ## Résultats
 
-- Kendall tau-b global sharpness / accuracy test : **−0,392**, IC bootstrap
-  exploratoire **[−0,535 ; −0,268]**, 2 000 rééchantillonnages par graines entières.
-- Accuracies test : **97,31 % à 97,79 %**. Losses finales : **0,00407 à 0,01000**.
-  Le seuil d'arrêt ne donne donc pas des losses strictement égales.
-- À lr et batch simultanément fixés : tau **−0,293**, IC **[−0,708 ; 0]**.
-  L'association au-delà des hyperparamètres n'est pas établie par ce contrôle.
-- Prédiction hors graine : Ridge fixée à alpha=1, baseline log(lr), log(batch)
-  et interaction ; l'ajout de la sharpness réduit la MSE moyenne de **18,7 %**,
-  avec un gain sur quatre graines sur cinq. Contrôle exploratoire, folds dépendants.
-- E3 : loss train **0,006858** après 16 époques ; 20 tirages par condition.
-  Écart maximal de logits **5,15 × 10⁻¹⁴**, ratio élémentaire 1, ratio par tenseur
-  jusqu'à **539 478,86**, à fonction identique.
+| Mesure | Résultat MNIST |
+|---|---|
+| Sharpness / accuracy test | τ = −0,392 ; IC exploratoire [−0,535 ; −0,268] |
+| Même lr et même batch | τ stratifié = −0,293 ; IC [−0,708 ; 0] |
+| Accuracy test | 97,31 % à 97,79 % |
+| Loss train finale | 0,00407 à 0,01000 : seuil commun, losses non égales |
+| Prédiction hors graine | Ajouter la sharpness à une Ridge sur les hyperparamètres réduit la MSE moyenne de 18,7 %, sur 4 graines sur 5 |
+| E3 | Écart maximal de logits 5,15 × 10⁻¹⁴ ; ratio élémentaire 1 ; ratio par tenseur jusqu'à 539 478,86 |
 
-Ces résultats soutiennent une association dans cette grille, sans prouver une causalité,
-une supériorité prédictive générale, ou une robustesse aux changements d'images.
-Le contrôle à batch fixé n'est pas concluant pour les batchs 16 et 256.
+L'association globale ne démontre ni causalité ni apport indépendant des
+hyperparamètres. Les IC à batch 16 et 256 fixés contiennent aussi zéro. La Ridge
+(alpha = 1) utilise log(lr), log(batch) et leur interaction ; sa validation laisse
+une graine entière de côté, avec normalisation ajustée sur les autres graines.
+Les cinq folds sont dépendants et partagent le même test d'images.
 
-## Protocole
+## Mesure et contrôle
 
-MNIST, MLP 784 → 64 → 10 ReLU, SGD sans momentum. Split fixe : 50 000 train,
-10 000 validation, 10 000 test officiel. Pixels /255 ; graine de split 42.
-Grille lr {0,02 ; 0,05 ; 0,1 ; 0,2} × batch {16 ; 64 ; 256} × graines 0..4.
-Arrêt en fin d'époque à loss train ≤ 0,01, plafond 3 000 époques.
+`platitude.py` mesure la hausse moyenne symétrisée de cross-entropy sur tout le
+train : bruit élémentaire `r * abs(w) * z`, r = 0,05, K = 20, graine 0, float64.
+Le rayon est un écart-type relatif, pas une borne ; les poids nuls restent nuls.
+Paramètres, buffers et modes sont restaurés même en cas d'erreur ; RNG local.
+`coupe_loss.py` garde une direction fixe : elle ne certifie pas toutes les directions.
 
-Sharpness : moyenne symétrisée de la hausse de cross-entropy sur tout le train,
-bruit élémentaire relatif, r=0,05, K=20, graine de mesure 0, calcul en float64.
-Les poids, buffers et modes sont restaurés ; RNG local ; losses calculées par lots.
-Une coupe garde une seule direction. E3 ne garantit l'invariance que sous les
-changements d'échelle positifs des neurones ReLU.
+`e3.py` rééchelonne les neurones ReLU par des facteurs positifs en compensant la
+couche suivante. Le modèle de référence (graine 0, lr 0,1, batch 16) converge en
+16 époques, loss 0,006858. L'invariance démontrée concerne cette famille de
+transformations, pas toutes les réparamétrisations.
 
-## Livrables versionnés
+## Livrables et reproduction
 
-- `resultats/mnist/campagne_sami/` : 60 poids `.pt`, historiques, fiches individuelles,
-  `e1_runs.csv`, configuration complète, coupe, manifeste SHA-256 et vérification.
-- `resultats/mnist/analyse_e1/` : `e1_statistics.json`, `controls.json`, `e1.png`.
-- `resultats/mnist/e3/` : CSV, configuration, figure et vérification contre le MLP E1 de référence.
-- `resultats/mnist/verification_e2/` : test d'intégration E2 sur un modèle, explicitement partiel.
-- `theorie/Sami_step1.ipynb` : théorie 1D et lien à la Hessienne de Mathys.
-
-Les huit sources numériques ont les mêmes empreintes pour les cinq workers ; elles
-correspondent au commit `7475ee3`. Les configurations d'origine sont conservées.
-Les dernières graines indiquent `dirty=true` parce que les fichiers de livraison
-étaient en cours de rédaction, sans modification des sources numériques.
-
-## Vérifier et utiliser sans réentraîner
+- `resultats/mnist/campagne_sami/` : poids, historiques, métriques, coupe et manifeste.
+- `resultats/mnist/analyse_e1/` : associations, contrôles et figure.
+- `resultats/mnist/e3/` : contrôle complet et vérification contre le checkpoint E1.
+- `theorie/Sami_step1.ipynb` : théorie 1D et lien avec la Hessienne 2D.
 
 ```bash
-pip install -r requirements.txt
 python -m mesures.livraison_mnist --verify-only
-python -m donnees.evaluation_e2
-python -m unittest discover -v
+python -m mesures.analyse_e1 --input resultats/mnist/campagne_sami/e1_runs.csv --output results/mnist/analyse_e1
+python -m mesures.controle_hyperparametres --output results/mnist/analyse_e1/controls.json
 ```
 
-La vérification recharge tous les poids et reproduit les losses et accuracies sur
-les trois splits, avec tolérance 1e-7. `verification.json` conserve aussi les empreintes
-des tenseurs et les versions utilisées. `requirements-mnist-lock.txt` fixe l'environnement CPU.
-Le test E2 partiel couvre neuf conditions × cinq graines ; l'analyse H2 reste à Saad.
+Pour refaire les calculs lourds : `python -m mesures.campagne_sami`, puis
+`python -m mesures.e3`. Les sorties vont dans `results/mnist/`. `--resume` reprend
+les runs complets vérifiés ; un run interrompu en cours est recommencé.
+La reprise refuse les configurations ou sources incompatibles.
 
-## Refaire E1 et E3
+La livraison a assemblé cinq workers, un par graine. Les huit sources numériques
+ont les mêmes empreintes et correspondent au commit `7475ee3`. Les indicateurs
+`dirty=true` de certaines graines proviennent de la rédaction simultanée des
+livrables ; les sources numériques n'ont pas changé. Les métriques des trois splits
+sont reproduites à 1e-7 près et leurs empreintes sont enregistrées.
 
-```bash
-python -m mesures.campagne_sami
-python -m mesures.analyse_e1
-python -m mesures.controle_hyperparametres --input results/mnist/campagne_sami/e1_runs.csv --output results/mnist/analyse_e1/controls.json
-python -m mesures.e3
-```
-
-Sorties par défaut dans `results/mnist/`, ignoré par Git. Utiliser `--resume` pour
-reprendre les runs complets vérifiés ; la reprise refuse un protocole ou des sources
-incompatibles. Une interruption au milieu d'un run relance ce run, sans recommencer
-les runs déjà finalisés. Un autre `--output` permet une nouvelle campagne indépendante.
-
-Pour reproduire la répartition sur cinq workers, exécuter pour chaque graine :
-
-```bash
-python -m mesures.campagne_sami --seeds 0 --output results/mnist/worker_seed0 --resume
-# Répéter pour les graines 1, 2, 3 et 4, puis :
-python -m mesures.livraison_mnist
-python -m mesures.analyse_e1 --input resultats/mnist/campagne_sami/e1_runs.csv --output resultats/mnist/analyse_e1
-python -m mesures.controle_hyperparametres
-```
-
-Les notebooks nécessitent `pip install -r requirements-notebooks.txt`.
-`python -m mesures.generer_notebook_mnist` reconstruit le notebook à partir des livrables.
-Le rapport LaTeX et son PDF restent locaux dans `rapports/`, conformément au périmètre individuel.
-
-## Périmètre et passage au groupe
-
-Les volets individuels théorie, mesures, campagne MLP, E1 et rédaction sont livrés
-sur MNIST. Le CNN et les extensions hors MNIST ne font pas partie de cette campagne.
-La relecture humaine et l'executive summary collectif restent des travaux du groupe ;
-ils ne sont pas déclarés validés au nom de Mathys ou Saad. Les travaux numériques
-de Mathys restent sa contribution ; l'interface d'entraînement autonome utilisée ici
-est explicitement documentée.
-
-Les anciennes expériences sont conservées dans `archives/` et les anciens dossiers
-de résultats pour la traçabilité ; elles ne servent ni aux résultats ni au rapport MNIST.
+Les dépendances des notebooks sont dans `requirements-notebooks.txt` ;
+`python -m mesures.generer_notebook_mnist` reconstruit le notebook.
+Les résultats Digits restent [archivés](archives/Sami_experiences_digits.ipynb).
+E2 est livré par Saad : [résultats](../donnees/README.md), [commandes](../SAAD_MNIST.md).
+La synthèse collective est dans [Executive_Summary.pdf](../Executive_Summary.pdf).

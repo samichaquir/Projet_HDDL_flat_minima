@@ -1,0 +1,141 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=1.65cm,headheight=14pt]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{accent}{HTML}{174C66}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small HDDL / Minima plats et généralisation}
+\fancyhead[R]{\small Mathys, Sami et Saad}
+\fancyfoot[L]{\footnotesize Synthèse des résultats MNIST / 4 décembre 2026}
+\fancyfoot[R]{\thepage/2}
+\newcommand{\bloc}[1]{\par\medskip\textbf{\textcolor{accent}{#1}}\par}
+\input{chiffres.tex}
+\begin{document}
+{\LARGE\bfseries\color{accent} Do flat minima generalize better?}\par
+{\large Une association globale qui ne suffit pas à isoler l'effet de la platitude}
+
+\bloc{Question et hypothèses}
+Un réseau moins sensible aux perturbations de ses poids généralise-t-il mieux,
+\emph{au-delà} de son taux d'apprentissage $\eta$ et de sa taille de batch $B$ ?
+H1 attend une association négative entre sharpness et accuracy test ; H2 attend
+une association positive entre sharpness et baisse d'accuracy sous shift.
+Nous comparons les rangs par Kendall $\tau_b$, en global puis entre modèles de
+mêmes $(\eta,B)$. E3 contrôle séparément la dépendance de la mesure aux coordonnées.
+
+\bloc{Protocole commun : 60 MLP effectivement entraînés}
+MNIST, pixels divisés par 255 ; MLP $784\to64\to10$ avec ReLU, SGD sans momentum.
+Le train officiel est séparé en 50\,000 images train et 10\,000 validation
+(stratification, graine 42) ; les 10\,000 images du test officiel sont conservées.
+La grille croise $\eta\in\{0{,}02;0{,}05;0{,}1;0{,}2\}$,
+$B\in\{16;64;256\}$ et cinq graines. À graine fixée, même initialisation.
+L'arrêt se fait en fin d'époque à loss train $\leq0{,}01$, avec plafond de 3\,000
+époques : \textbf{60/60 modèles convergent}. Les losses finales vont de 0,00407 à
+0,01000 ; ce seuil n'égalise donc ni les losses ni le budget d'optimisation.
+
+\bloc{Définition opérationnelle de la platitude}
+Pour la cross-entropy moyenne sur tout l'entraînement, nous utilisons
+\[
+\delta_k=r|w|\odot z_k,\quad z_k\sim\mathcal N(0,I),\qquad
+\widehat S_r(w)=\frac1K\sum_{k=1}^{K}
+\left[\frac{L(w+\delta_k)+L(w-\delta_k)}{2}-L(w)\right],
+\quad r=0{,}05,\ K=20.
+\]
+Les mesures sont en float64, avec graine de mesure 0. Une petite valeur signifie
+une faible hausse moyenne, pas une borne du pire cas ni une valeur propre de
+Hessienne. Le bruit est relatif : un poids nul ne bouge pas. Poids, buffers et modes
+sont restaurés après mesure. La symétrisation supprime le terme linéaire de Taylor
+lorsque la perte est localement lisse.
+
+\bloc{E1 et E2 : résultat principal et contrôle des hyperparamètres}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+Association avec $\widehat S_r$ & Global : $\tau_b$ [IC 95\,\%] & Mêmes $(\eta,B)$ : $\tau$ stratifié [IC]\\\midrule
+E1 : accuracy test & $\TauEUn\;\ICEUn$ & $\TauEUnFixe\;\ICEUnFixe$\\
+E2 : baisse moyenne & $\TauEDeux\;\ICEDeux$ & $\TauEDeuxFixe\;\ICEDeuxFixe$\\\bottomrule
+\end{tabular}
+\end{center}
+Les IC sont exploratoires : 2\,000 bootstrap par \emph{graines d'entraînement
+entières}, en conservant toutes leurs configurations, sur un test d'images fixe.
+Le $\tau$ stratifié ne compare que les paires de même $\eta$ \emph{et} même $B$.
+Un IC contenant zéro ne réfute pas l'hypothèse : il rend ce contrôle non concluant.
+
+\begin{center}
+\includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{figures/synthese.png}\par
+{\footnotesize Chaque point est un MLP. Les tendances globales visibles ne démontrent
+pas un effet indépendant des hyperparamètres ; le tableau donne le contrôle apparié.}
+\end{center}
+
+\clearpage
+\bloc{E1 : généralisation sur le test propre}
+L'accuracy test varie de 97,31 à 97,79\,\%. La corrélation globale va dans le sens
+de H1, mais le contrôle à $(\eta,B)$ fixés atteint zéro dans son IC. Les IC à batch
+16 et 256 fixés contiennent également zéro. Une comparaison prédictive
+complémentaire utilise une Ridge ($\alpha=1$) sur $\log\eta$, $\log B$ et leur
+interaction, puis ajoute la sharpness. En laissant une graine entière de côté,
+la MSE moyenne passe de $1{,}138\times10^{-6}$ à $9{,}246\times10^{-7}$, soit
+$-18{,}7\,\%$, avec amélioration sur quatre graines sur cinq. Ce résultat est
+exploratoire : les folds sont dépendants et partagent le même test d'images.
+
+\bloc{E2 : robustesse aux changements d'images}
+Les mêmes 60 modèles sont évalués sans réentraînement sous bruit gaussien,
+translation sous-pixel et réduction de contraste, chacun à trois sévérités.
+Les paramètres sont calibrés \emph{sur la validation uniquement} pour viser des
+baisses de 5, 15 et 30 points, puis figés. Les modèles voient les mêmes images
+pour les cinq graines de shift ; le contraste est déterministe. La baisse est
+accuracy propre moins accuracy modifiée, et le critère principal est la moyenne
+des neuf conditions par modèle : 540 lignes agrégées, 2\,700 évaluations.
+
+Le tiers le plus plat perd en moyenne \textbf{14,56 points}, contre \textbf{22,53}
+pour le plus pointu. Pourtant, à $(\eta,B)$ fixés, le signe s'inverse
+($\tau=-0{,}367$). H2 n'est donc pas soutenue au-delà des hyperparamètres dans
+cette grille. Les associations globales de $\eta/B$ et de la norme des poids
+avec la baisse sont plus fortes en valeur absolue ($-0{,}632$ et $-0{,}603$), sans
+que cela démontre une meilleure prédiction hors échantillon. Les résultats
+diffèrent selon la transformation : le $\tau$ stratifié est positif pour la
+translation S1. Les neuf comparaisons séparées sont secondaires et descriptives.
+
+\bloc{E3 : même fonction, sharpness différente selon la définition}
+Pour $f(x)=W_2\operatorname{ReLU}(W_1x+b_1)+b_2$, une matrice diagonale positive
+$C$ permet la transformation $W'_1=CW_1$, $b'_1=Cb_1$, $W'_2=W_2C^{-1}$,
+$b'_2=b_2$, qui conserve la fonction. Nous la testons sur un MLP convergé
+(loss 0,006858, 16 époques), avec 20 bruits appariés par condition.
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Échelles par neurone & Ratio sharpness élémentaire & Ratio sharpness par tenseur\\\midrule
+Toutes égales à 1 & 1,000 & 1,000\\
+$[0{,}1;10]$ & 1,000 & 926,93\\
+$[0{,}01;100]$ & 1,000 & 539\,478,86\\\bottomrule
+\end{tabular}\end{center}
+L'écart maximal des logits est $5{,}15\times10^{-14}$. La mesure élémentaire reste
+à 0,00086919, alors que le bruit normalisé par tenseur modifie fortement la mesure.
+Cela illustre l'objection de réparamétrisation de Dinh et al. [3]. L'invariance
+élémentaire concerne ici les échelles positives ReLU, pas toute transformation.
+
+\bloc{Conclusion, limites et contributions}
+\textbf{Dans cette grille, les minima moins sensibles sont globalement associés
+à de meilleures performances ; l'avantage au-delà de $(\eta,B)$ n'est pas établi
+pour E1 et n'est pas soutenu par le critère moyen E2.} Aucun résultat n'identifie
+une relation causale. Limites : cinq graines, une architecture, un split, IC
+exploratoires et comparaisons multiples non corrigées. Les corruptions conservent
+les labels sans garantir la lisibilité de tous les chiffres ni un covariate shift
+strict. Une coupe de loss ne représente qu'une direction.
+
+Mathys apporte l'étude de courbure 2D et des expériences complémentaires MLP/CNN
+à budget de mises à jour fixé ; leur sous-ensemble MNIST, normalisation et
+architectures diffèrent, donc leurs chiffres ne sont pas agrégés ici.
+Sami fournit la mesure, la campagne commune, E1 et E3 ; Saad fournit les shifts et E2.
+Les 60 checkpoints sont vérifiés ; les 31 tests passent et E2 a été réévalué
+avec CSV et statistiques identiques. Source et reproduction :
+\href{https://github.com/samichaquir/Projet_HDDL_flat_minima}{github.com/samichaquir/Projet\_HDDL\_flat\_minima}.
+
+{\footnotesize
+[1] Hochreiter \& Schmidhuber (1997), \emph{Flat Minima}, Neural Computation.
+[2] Keskar et al. (2017), \emph{On Large-Batch Training for Deep Learning}, ICLR.
+[3] Dinh et al. (2017), \emph{Sharp Minima Can Generalize For Deep Nets}, ICML.
+Hypothèse historique [1], comparaison des batchs [2], limites des coordonnées [3].}
+\end{document}

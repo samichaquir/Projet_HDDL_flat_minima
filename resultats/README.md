@@ -3,6 +3,7 @@
 - `mnist/campagne_sami/` : 60 MLP MNIST converges, poids, historiques et verification.
 - `mnist/analyse_e1/` : analyses E1 MNIST, controles et figure.
 - `mnist/e3/` : controle E3 complet MNIST, K=20, modele converge.
+- `mnist/e2/` : campagne complète E2, 60 modèles, 540 conditions et 2 700 évaluations.
 - `mnist/verification_e2/` : test d'integration sur un seul modele, pas une analyse H2.
 
 - `campagne_sami/` et `sami_e3/` : archives Digits (MLP 64-64-10).

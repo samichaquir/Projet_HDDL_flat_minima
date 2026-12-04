@@ -141,14 +141,16 @@ python -m donnees.evaluation_e2
 E2 utilise les mêmes images modifiées pour tous les modèles, cinq graines de shift,
 trois shifts et trois sévérités. Les sévérités sont calibrées sur la validation MNIST,
 sans adaptation sur le test. Un test d'intégration sur un modèle est livré séparément.
-L'analyse scientifique H2 et son interprétation restent à Saad.
+Saad a livré E2 complet dans `resultats/mnist/e2/` : tau global +0,542,
+tau stratifié -0,367. Voir `donnees/README.md` pour les résultats et leurs limites.
 
 Pour refaire E1/E3, les commandes complètes sont dans le [README](README.md).
 Le rapport LaTeX individuel reste local dans `rapports/`.
 
 ### Trame orale (4 minutes)
 45 s : théorie 1D ; 45 s : mesure ; 60 s : E3 ; 90 s : résultats MNIST, contrôles et limites.
-La relecture humaine et la synthèse collective restent des étapes du groupe.
+La synthèse collective est dans `Executive_Summary.pdf` (deux pages).
+Sa relecture humaine et la répétition de l'oral restent des étapes du groupe.
 """),
     ])
     notebook.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
