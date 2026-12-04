@@ -1,0 +1,206 @@
+\documentclass[10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+
+% Les images peuvent être à la racine du projet ou dans fig/
+\graphicspath{{./}{fig/}}
+
+% ---------- style calqué sur le gabarit HDDL ----------
+\definecolor{framboise}{HTML}{B0305C}
+\definecolor{bandeau}{HTML}{E1E1E1}
+\usecolortheme[named=framboise]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{alerted text}{fg=framboise}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=0.9em]{bandeau}
+    \usebeamerfont{frametitle}\color{black}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamercolor{bandeau}{bg=bandeau}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{\hfill\scriptsize\insertframenumber\hspace*{1.2em}}\par\vspace{0.9ex}
+  \hbox{\color{framboise}\rule{0.07\paperwidth}{0.5pt}}\vspace{0.6ex}}
+\setbeamersize{text margin left=1.4em,text margin right=1.4em}
+
+% ---------- page de titre (même gabarit que le cours) ----------
+\setbeamertemplate{title page}{%
+  \vspace*{1.2em}
+  {\Large\bfseries Do \textcolor{framboise}{Flat Minima} Generalize Better ?\par}
+  \vspace{0.6em}
+  {\small\color{framboise} Mathys Thiramany \quad -- \quad Saad Benjelloun \quad -- \quad Sami Chaquir\par}
+  \vspace{0.2em}
+  {\normalsize Décembre 2026\par}
+  \vspace{0.3em}
+  {\color{framboise}\rule{\linewidth}{0.6pt}\par}
+  \vfill}
+
+\newcommand{\Ltr}{L_{\text{train}}}
+\newcommand{\Lte}{L_{\text{test}}}
+\newcommand{\res}[1]{\textcolor{framboise}{\textbf{#1}}}
+
+\begin{document}
+
+% ================================================================ 0. Titre
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ================================================================ 1. Ce qu'on analyse
+\begin{frame}{Qu'est-ce qu'un minimum plat ?}
+\vspace{-0.4em}
+\small
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\textbf{La loss}
+\[
+\theta^*=\arg\min_\theta\ \mathbb{E}_{(x,y)}\big[\ell\big(f_\theta(x),y\big)\big]
+\]
+\[
+\ell=-\log p_\theta(y\mid x)
+\]
+\[
+\Ltr(\theta)=-\frac1n\sum_{i=1}^{n}\log p_\theta(y_i\mid x_i)
+\]
+\textbf{On la trace autour de $\theta^*$}
+\[
+\alpha\longmapsto \Ltr(\theta^*+\alpha d),\qquad d\sim\mathcal N(0,I)
+\]
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.38\textheight,keepaspectratio]{flat_sharp_minimas_def.png}
+\end{column}
+\end{columns}
+
+\vspace{0.6em}
+\textbf{Trois métriques de platitude} \quad ($H=\nabla^2_\theta\Ltr(\theta^*)$)
+\vspace{0.2em}
+
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}
+\centering
+\fcolorbox{framboise}{white}{\parbox{0.92\linewidth}{\centering
+\footnotesize courbure max.\\[0.2em]
+$\displaystyle\lambda_{\max}=\max_{\|u\|=1}u^\top H u$}}
+\end{column}
+\begin{column}{0.31\textwidth}
+\centering
+\fcolorbox{framboise}{white}{\parbox{0.92\linewidth}{\centering
+\footnotesize courbure totale\\[0.2em]
+$\displaystyle\mathrm{tr}(H)=\sum_k\lambda_k$}}
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering
+\fcolorbox{framboise}{white}{\parbox{0.92\linewidth}{\centering
+\footnotesize région de tolérance\\[0.2em]
+$w=\alpha_+-\alpha_-$, \ $\Ltr\le E_{\text{tol}}$}}
+\end{column}
+\end{columns}
+
+\vspace{0.6em}
+\begin{center}
+\textbf{plat} \ $\iff$ \ $\lambda_{\max}\downarrow$, \ $\mathrm{tr}(H)\downarrow$, \ $w\uparrow$
+\end{center}
+\end{frame}
+
+% ================================================================ 2. MLP : batch et platitude
+\begin{frame}{Taille de batch et platitude (MLP)}
+\vspace{-0.4em}
+\small
+\[
+\underbrace{x}_{784}
+\xrightarrow{\;W_1x+b_1,\ \mathrm{ReLU}\;}
+\underbrace{h_1}_{256}
+\xrightarrow{\;W_2h_1+b_2,\ \mathrm{ReLU}\;}
+\underbrace{h_2}_{256}
+\xrightarrow{\;W_3h_2+b_3\;}
+\underbrace{z}_{10}
+\qquad p\approx 270\,000
+\]
+\vspace{-0.6em}
+\begin{center}
+\footnotesize MNIST $n=10\,000$ \ $\cdot$\ SGD $\eta=0{,}1$ \ $\cdot$\ $T=3\,000$ m.à.j. \ $\cdot$\ même $\theta_0$ et $d$ $\Rightarrow$ \textbf{seul $B$ change}
+\end{center}
+\vspace{-0.4em}
+\centering
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{alpha_Ltrain_B_mlp.png}\\[0.3em]
+\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{B_platitude_mlp_slide.png}
+\end{frame}
+
+% ================================================================ 3. CNN : robustesse aux shifts
+\begin{frame}{Platitude et robustesse (CNN)}
+\vspace{-0.4em}
+\small
+\[
+\underbrace{x}_{1\times28\times28}
+\xrightarrow{\;\text{conv, pool}\;}
+\underbrace{w_1}_{8\times14\times14}
+\xrightarrow{\;\text{conv, pool}\;}
+\underbrace{w_2}_{784}
+\xrightarrow{\;\text{lin.}\;}
+\underbrace{z}_{10}
+\qquad p\approx 11\,000
+\]
+\vspace{-0.6em}
+\begin{center}
+\footnotesize $B=32$ (plat) \ vs \ $B=2048$ (raide) \ $\cdot$\ $T=3\,000$, $\eta=0{,}1$ \ $\cdot$\ test perturbé, sans réentraîner
+\end{center}
+\vspace{-0.2em}
+\begin{columns}[T]
+\begin{column}{0.33\textwidth}
+\centering\textbf{bruit}\\[0.3em]
+$\tilde x=x+\sigma\varepsilon,\ \ \varepsilon\sim\mathcal N(0,I)$\\[0.3em]
+{\footnotesize $\sigma\in\{0{,}1;\,0{,}3;\,0{,}5\}$}
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering\textbf{translation}\\[0.3em]
+$\tilde x=(1-\delta)\,x+\delta\,T_1(x)$\\[0.3em]
+{\footnotesize $\delta\in\{0{,}25;\,0{,}5;\,1\}$}
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering\textbf{contraste}\\[0.3em]
+$\tilde x=\bar x+c\,(x-\bar x)$\\[0.3em]
+{\footnotesize $c\in\{0{,}5;\,0{,}3;\,0{,}2\}$}
+\end{column}
+\end{columns}
+
+\vspace{0.5em}
+\centering
+\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{severite2.png}
+\end{frame}
+
+% ================================================================ 4. Coût de calcul
+\begin{frame}{Coût de calcul (CNN, CPU)}
+\vspace{-0.4em}
+\small
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering
+\textbf{A : même nombre d'époques}\\[0.1em]
+\footnotesize $E=50$ époques pour tous les $B$
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\textbf{B : même loss d'entraînement}\\[0.1em]
+\footnotesize arrêt dès $\Ltr(\theta_t)\le 0{,}03$
+\end{column}
+\end{columns}
+
+\vspace{0.3em}
+\centering
+\includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{plot_comparaison.png}
+
+\vspace{0.3em}
+\raggedright
+\begin{description}[coût]\setlength{\itemsep}{0.15em}
+\item[A] grand $B$ ne converge pas : $B=10\,000$ \ $\Rightarrow$ \ $\Ltr=0{,}37$, accuracy $90{,}9\,\%$
+\item[B] à loss égale, \res{$\lambda_{\max}$ croît toujours avec $B$ : $3{,}8\to21$}
+\item[coût] même nombre de m.à.j. ($650$ à $1125$), mais \res{$6$\,s $\to$ $970$\,s} pour atteindre la cible
+\end{description}
+\end{frame}
+
+\end{document}
