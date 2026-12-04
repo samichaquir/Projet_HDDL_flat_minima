@@ -178,6 +178,69 @@ def plot_e2_scatter(models, stats, output_dir):
     return paths
 
 
+def plot_e2_scatter_es(models, output_dir):
+    """Variante compacte pour l'executive summary (3,4 x 2,5 po, polices >= 7 pt à taille réelle)."""
+    fig, ax = plt.subplots(figsize=(3.4, 2.5), layout="constrained")
+
+    lrs = sorted({m["lr"] for m in models})
+    batches = sorted({m["batch_size"] for m in models})
+
+    for lr in lrs:
+        for batch in batches:
+            group = [m for m in models if m["lr"] == lr and m["batch_size"] == batch]
+            if not group:
+                continue
+            ax.scatter(
+                [1e3 * m["sharpness"] for m in group],
+                [100.0 * m["accuracy_drop"] for m in group],
+                color=LR_COLORS.get(lr, "#333333"),
+                marker=BATCH_MARKERS.get(batch, "o"),
+                s=22,
+                alpha=0.90,
+                edgecolors="white",
+                linewidths=0.35,
+                zorder=3,
+            )
+
+    ax.set_xlabel(r"$S_r$ ($\times 10^{-3}$)", fontsize=8)
+    ax.set_ylabel("Baisse moyenne (pts)", fontsize=8)
+    ax.tick_params(axis="both", labelsize=7.5)
+    ax.grid(alpha=0.25, linewidth=0.5)
+
+    lr_handles = [
+        Line2D(
+            [0], [0], color=LR_COLORS[lr], linewidth=2.6,
+            label=rf"$\eta={str(f'{lr:g}').replace('.', '{,}')}$",
+        )
+        for lr in lrs
+    ]
+    batch_handles = [
+        Line2D(
+            [0], [0], marker=BATCH_MARKERS[b], linestyle="None", color="#444444",
+            markersize=4.5, label=rf"$B={b}$",
+        )
+        for b in batches
+    ]
+    ax.legend(
+        handles=lr_handles + batch_handles,
+        loc="upper left",
+        ncol=2,
+        fontsize=7.2,
+        frameon=True,
+        framealpha=0.92,
+        edgecolor="#cccccc",
+        handlelength=1.1,
+        handletextpad=0.35,
+        columnspacing=0.8,
+        labelspacing=0.25,
+        borderpad=0.35,
+    )
+
+    paths = _save_both(fig, output_dir, "e2_scatter_es")
+    plt.close(fig)
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--e2", type=Path, default=Path("resultats/mnist/e2/e2_runs.csv"))
@@ -192,7 +255,11 @@ def main():
 
     p_tau = plot_e2_tau(stats, args.output)
     p_scatter = plot_e2_scatter(models, stats, args.output)
-    print(f"Figures générées : {p_tau[0]}, {p_tau[1]}, {p_scatter[0]}, {p_scatter[1]}")
+    p_scatter_es = plot_e2_scatter_es(models, args.output)
+    print(
+        f"Figures générées : {p_tau[0]}, {p_tau[1]}, {p_scatter[0]}, {p_scatter[1]}, "
+        f"{p_scatter_es[0]}, {p_scatter_es[1]}"
+    )
 
 
 if __name__ == "__main__":

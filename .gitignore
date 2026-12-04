@@ -5,3 +5,7 @@ results/
 /rapport/
 /rapports/
 data/
+executive_summary/**/*.aux
+executive_summary/**/*.log
+executive_summary/**/*.out
+executive_summary/parties/*.pdf
