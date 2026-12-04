@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "e2_source_commit": "9bfed93feb7ca9f588784614c6f992a6a793e001",
+  "models": 60,
+  "tests_passed": 31,
+  "csv_checks": {
+    "e2_runs.csv": {
+      "rows": 540,
+      "max_numeric_difference": 0.0,
+      "bytes_identical": true
+    },
+    "e2_draws.csv": {
+      "rows": 2700,
+      "max_numeric_difference": 0.0,
+      "bytes_identical": true
+    }
+  },
+  "statistics_identical": true,
+  "shift_config_matches_after_lf_normalization": true,
+  "note": "Les empreintes brutes LF/CRLF diffèrent ; les paramètres et les résultats sont identiques. Réévaluation complète avec la configuration du dépôt et les 60 checkpoints, sans réentraînement."
+}

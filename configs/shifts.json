@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-02",
+  "dataset": "mnist",
+  "status": "calibrated",
+  "split_seed": 42,
+  "split_sizes": {
+    "train": 50000,
+    "val": 10000,
+    "test": 10000
+  },
+  "modele_ref": {
+    "architecture": "784-ReLU-64-10",
+    "lr": 0.1,
+    "batch_size": 64,
+    "seed": 0,
+    "eps": 0.01,
+    "max_epochs": 3000,
+    "epochs_effectives": 42,
+    "train_loss_finale": 0.00967,
+    "val_acc_ref": 0.975,
+    "val_loss_ref": 0.097099
+  },
+  "cibles_baisse_pts": [
+    5.0,
+    15.0,
+    30.0
+  ],
+  "graines_calibration": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "shifts": {
+    "bruit": {
+      "parametre": "sigma",
+      "severites": {
+        "1": {
+          "valeur": 0.18,
+          "cible_baisse_pts": 5.0,
+          "baisse_val_pts": 4.79,
+          "baisse_std_pts": 0.17,
+          "ecart_cible_pts": -0.21
+        },
+        "2": {
+          "valeur": 0.26,
+          "cible_baisse_pts": 15.0,
+          "baisse_val_pts": 15.56,
+          "baisse_std_pts": 0.25,
+          "ecart_cible_pts": 0.56
+        },
+        "3": {
+          "valeur": 0.35,
+          "cible_baisse_pts": 30.0,
+          "baisse_val_pts": 29.33,
+          "baisse_std_pts": 0.29,
+          "ecart_cible_pts": -0.67
+        }
+      }
+    },
+    "translation": {
+      "parametre": "d",
+      "severites": {
+        "1": {
+          "valeur": 1.3,
+          "cible_baisse_pts": 5.0,
+          "baisse_val_pts": 4.87,
+          "baisse_std_pts": 0.11,
+          "ecart_cible_pts": -0.13
+        },
+        "2": {
+          "valeur": 1.9,
+          "cible_baisse_pts": 15.0,
+          "baisse_val_pts": 15.18,
+          "baisse_std_pts": 0.35,
+          "ecart_cible_pts": 0.18
+        },
+        "3": {
+          "valeur": 2.5,
+          "cible_baisse_pts": 30.0,
+          "baisse_val_pts": 29.06,
+          "baisse_std_pts": 0.34,
+          "ecart_cible_pts": -0.94
+        }
+      }
+    },
+    "contraste": {
+      "parametre": "c",
+      "severites": {
+        "1": {
+          "valeur": 0.51,
+          "cible_baisse_pts": 5.0,
+          "baisse_val_pts": 5.13,
+          "baisse_std_pts": 0.0,
+          "ecart_cible_pts": 0.13
+        },
+        "2": {
+          "valeur": 0.41,
+          "cible_baisse_pts": 15.0,
+          "baisse_val_pts": 15.49,
+          "baisse_std_pts": 0.0,
+          "ecart_cible_pts": 0.49
+        },
+        "3": {
+          "valeur": 0.34,
+          "cible_baisse_pts": 30.0,
+          "baisse_val_pts": 28.92,
+          "baisse_std_pts": 0.0,
+          "ecart_cible_pts": -1.08
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "seed": 0,
+  "epochs": 97,
+  "train_loss": 0.009700201451778412,
+  "converged": true,
+  "eps": 0.01,
+  "max_epochs": 3000,
+  "K": 20,
+  "r": 0.05,
+  "lr": 0.1,
+  "batch_size": 16,
+  "measurement_dtype": "float64",
+  "torch_version": "2.13.0+cpu",
+  "commit": "17742e0f7e196f94db11aaab8ec4fa1071d5cc82",
+  "dirty": false
+}

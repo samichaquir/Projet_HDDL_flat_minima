@@ -4,3 +4,11 @@ __pycache__/
 results/
 /rapport/
 /rapports/
+data/
+executive_summary/**/*.aux
+executive_summary/**/*.log
+executive_summary/**/*.out
+executive_summary/parties/*.pdf
+/Executive_Summary.aux
+/Executive_Summary.log
+/Executive_Summary.out

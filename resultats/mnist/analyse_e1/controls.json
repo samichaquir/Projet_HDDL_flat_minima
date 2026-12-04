@@ -1,0 +1,61 @@
+{
+  "dataset": "mnist",
+  "n": 60,
+  "stratified_tau": -0.2928895930645031,
+  "stratified_ci95": [
+    -0.7083333333333334,
+    0.0
+  ],
+  "bootstrap_repeats": 2000,
+  "bootstrap_valid": 1998,
+  "predictive_comparison": {
+    "baseline_mse": 1.1378435858588126e-06,
+    "with_sharpness_mse": 9.246316493196457e-07,
+    "mse_gain": 2.1321193653916688e-07,
+    "folds": [
+      {
+        "seed": 0,
+        "n_test": 12,
+        "baseline_mse": 8.487324854888668e-07,
+        "with_sharpness_mse": 5.575117484240739e-07,
+        "mse_gain": 2.9122073706479284e-07
+      },
+      {
+        "seed": 1,
+        "n_test": 12,
+        "baseline_mse": 2.26531444060026e-06,
+        "with_sharpness_mse": 1.6624442710999053e-06,
+        "mse_gain": 6.028701695003547e-07
+      },
+      {
+        "seed": 2,
+        "n_test": 12,
+        "baseline_mse": 2.867615822634936e-07,
+        "with_sharpness_mse": 2.7404422962358536e-07,
+        "mse_gain": 1.2717352639908246e-08
+      },
+      {
+        "seed": 3,
+        "n_test": 12,
+        "baseline_mse": 1.554274325909087e-06,
+        "with_sharpness_mse": 1.2267065693092115e-06,
+        "mse_gain": 3.275677565998755e-07
+      },
+      {
+        "seed": 4,
+        "n_test": 12,
+        "baseline_mse": 7.341350950323549e-07,
+        "with_sharpness_mse": 9.024514281414529e-07,
+        "mse_gain": -1.6831633310909806e-07
+      }
+    ],
+    "alpha": 1.0,
+    "baseline_features": [
+      "log_lr",
+      "log_batch",
+      "log_lr*log_batch"
+    ],
+    "added_feature": "sharpness",
+    "caveat": "Exploratoire : cinq folds dépendants, même test d'images ; pas de preuve causale."
+  }
+}

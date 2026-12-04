@@ -1,0 +1,233 @@
+{
+  "lrs": [
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "batches": [
+    16,
+    64,
+    256
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "eps": 0.01,
+  "max_epochs": 3000,
+  "dataset": "mnist",
+  "split_seed": 42,
+  "r": 0.05,
+  "K": 20,
+  "measurement_seed": 0,
+  "architecture": "784-ReLU-64-10",
+  "torch_version": "2.13.0+cpu",
+  "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+  "dirty": true,
+  "source_sha256": {
+    "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+    "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+    "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+    "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+    "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+    "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+    "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+    "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+  },
+  "worker_configs": [
+    {
+      "lrs": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "batches": [
+        16,
+        64,
+        256
+      ],
+      "seeds": [
+        0
+      ],
+      "eps": 0.01,
+      "max_epochs": 3000,
+      "dataset": "mnist",
+      "split_seed": 42,
+      "r": 0.05,
+      "K": 20,
+      "measurement_seed": 0,
+      "architecture": "784-ReLU-64-10",
+      "torch_version": "2.13.0+cpu",
+      "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+      "dirty": false,
+      "source_sha256": {
+        "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+        "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+        "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+        "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+        "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+        "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+        "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+        "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+      }
+    },
+    {
+      "lrs": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "batches": [
+        16,
+        64,
+        256
+      ],
+      "seeds": [
+        1
+      ],
+      "eps": 0.01,
+      "max_epochs": 3000,
+      "dataset": "mnist",
+      "split_seed": 42,
+      "r": 0.05,
+      "K": 20,
+      "measurement_seed": 0,
+      "architecture": "784-ReLU-64-10",
+      "torch_version": "2.13.0+cpu",
+      "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+      "dirty": false,
+      "source_sha256": {
+        "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+        "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+        "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+        "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+        "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+        "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+        "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+        "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+      }
+    },
+    {
+      "lrs": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "batches": [
+        16,
+        64,
+        256
+      ],
+      "seeds": [
+        2
+      ],
+      "eps": 0.01,
+      "max_epochs": 3000,
+      "dataset": "mnist",
+      "split_seed": 42,
+      "r": 0.05,
+      "K": 20,
+      "measurement_seed": 0,
+      "architecture": "784-ReLU-64-10",
+      "torch_version": "2.13.0+cpu",
+      "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+      "dirty": false,
+      "source_sha256": {
+        "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+        "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+        "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+        "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+        "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+        "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+        "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+        "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+      }
+    },
+    {
+      "lrs": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "batches": [
+        16,
+        64,
+        256
+      ],
+      "seeds": [
+        3
+      ],
+      "eps": 0.01,
+      "max_epochs": 3000,
+      "dataset": "mnist",
+      "split_seed": 42,
+      "r": 0.05,
+      "K": 20,
+      "measurement_seed": 0,
+      "architecture": "784-ReLU-64-10",
+      "torch_version": "2.13.0+cpu",
+      "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+      "dirty": true,
+      "source_sha256": {
+        "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+        "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+        "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+        "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+        "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+        "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+        "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+        "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+      }
+    },
+    {
+      "lrs": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "batches": [
+        16,
+        64,
+        256
+      ],
+      "seeds": [
+        4
+      ],
+      "eps": 0.01,
+      "max_epochs": 3000,
+      "dataset": "mnist",
+      "split_seed": 42,
+      "r": 0.05,
+      "K": 20,
+      "measurement_seed": 0,
+      "architecture": "784-ReLU-64-10",
+      "torch_version": "2.13.0+cpu",
+      "commit": "7475ee36fa343ac5533845d28a826335c9bb8855",
+      "dirty": true,
+      "source_sha256": {
+        "C:\\Users\\sasam\\Documents\\5A_Modia\\Cours\\HDDL\\Projet_HDDL_flat_minima\\mesures\\campagne_sami.py": "371c76d87bc77db664f88433835a181abc17800649db0e37b01f1dd45cfec6e7",
+        "mesures\\e3.py": "a7d227e65b8623b331dadb55aa3c8a3d191e9835d627483e0e7f509acd28f66e",
+        "mesures\\platitude.py": "f2afb6f0f3399cf94e7c41d0dcbece4412abb111d65e71ab444deebf23020fdf",
+        "experiment.py": "2fb84bc67e6ac879dace1a5c617de7509d40a865e007c6af1c637d044f4dd1ad",
+        "mesures\\coupe_loss.py": "ce71cd3221341f89123dfe1c1b46bbdda1112ec8313127675e5f1353a3764445",
+        "donnees\\chargement.py": "0b846c97c3e02618ec67ca14550e3ec94c83c93963856237301f10d2916e813c",
+        "modeles\\mlp.py": "578b06e5cb41e63aa3decfa349fe969c822fe63918d4916b9cdc77ecb5895471",
+        "modeles\\evaluation.py": "ea1c092f58dbc5a40266a248c234a20e138f68d256c67fd1678755881ecafc45"
+      }
+    }
+  ],
+  "split_sizes": {
+    "train": 50000,
+    "val": 10000,
+    "test": 10000
+  }
+}

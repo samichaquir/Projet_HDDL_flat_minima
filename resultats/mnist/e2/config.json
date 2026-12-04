@@ -1,0 +1,20 @@
+{
+  "dataset": "mnist",
+  "models": 60,
+  "complete_campaign": true,
+  "shift_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "severities": [
+    1,
+    2,
+    3
+  ],
+  "units": "proportions, pas pourcentages",
+  "campaign_sha256": "e7be33987ffe50660f8fe1fe17264abba749a4aaab1839726aa3ee45bb6483b9",
+  "shifts_sha256": "890d0b5f57612532a20daf1de6883049a8c8b6162d864ec1e5df96452bea63fc"
+}

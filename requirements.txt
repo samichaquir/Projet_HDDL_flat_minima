@@ -1,4 +1,6 @@
 torch
+torchvision
 numpy
 scikit-learn
 matplotlib
+scipy
