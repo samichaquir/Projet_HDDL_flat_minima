@@ -4,11 +4,13 @@ Le rendu est [Executive_Summary.pdf](../Executive_Summary.pdf), deux pages.
 La synthèse couvre E1, E2 et E3 sur les mêmes 60 MLP MNIST. Le texte individuel
 E2 de Saad reste dans `parties/`, avec les formulations statistiques corrigées.
 
-Depuis la racine, avec les dépendances du projet et Tectonic installé :
+Depuis la racine, avec les dépendances du projet et `pdflatex` (ou Tectonic) installé :
 
 ```bash
 python executive_summary/construire.py
-tectonic executive_summary/Executive_Summary.tex --outdir .
+(cd executive_summary && pdflatex Executive_Summary.tex && pdflatex Executive_Summary.tex) && mv executive_summary/Executive_Summary.pdf .
+# Ou avec Tectonic :
+# tectonic executive_summary/Executive_Summary.tex --outdir .
 ```
 
 Le script extrait les chiffres et la figure des CSV/JSON versionnés. Il ne lance
