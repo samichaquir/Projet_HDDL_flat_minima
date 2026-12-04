@@ -131,7 +131,7 @@ n'implique pas la robustesse aux images : c'est la question E2 de Saad.
         md("""## 8. Livraison à Saad et reproduction
 
 Les 60 poids sont versionnés dans `resultats/mnist/campagne_sami/`, avec leurs SHA-256,
-historiques et métriques vérifiées. Voir [SAAD_MNIST.md](../SAAD_MNIST.md).
+historiques et métriques vérifiées. Voir [donnees/README.md](../donnees/README.md#reproduire-e2).
 
 ```bash
 python -m mesures.livraison_mnist --verify-only

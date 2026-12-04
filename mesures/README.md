@@ -61,5 +61,5 @@ sont reproduites à 1e-7 près et leurs empreintes sont enregistrées.
 Les dépendances des notebooks sont dans `requirements-notebooks.txt` ;
 `python -m mesures.generer_notebook_mnist` reconstruit le notebook.
 Les résultats Digits restent [archivés](archives/Sami_experiences_digits.ipynb).
-E2 est livré par Saad : [résultats](../donnees/README.md), [commandes](../SAAD_MNIST.md).
+E2 est livré par Saad : [résultats](../donnees/README.md), [commandes](../donnees/README.md#reproduire-e2).
 La synthèse collective est dans [Executive_Summary.pdf](../Executive_Summary.pdf).
