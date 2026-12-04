@@ -155,7 +155,7 @@ Sa relecture humaine et la répétition de l'oral restent des étapes du groupe.
     ])
     notebook.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     notebook.metadata["language_info"] = {"name": "python"}
-    nbf.write(notebook, ROOT / "mesures/Sami_experiences.ipynb")
+    nbf.write(notebook, ROOT / "mesures/e1_e3_mnist.ipynb")
 
 
 if __name__ == "__main__":
