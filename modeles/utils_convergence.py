@@ -13,8 +13,8 @@ from torchvision import datasets
 from IPython.display import Markdown, display
 
 # fonctions des étapes 2 et 3 réutilisées telles quelles
-from mathys_utils2 import evaluate, get_params, set_params, hessian_lambda_max
-from mathys_utils3 import make_model, random_direction, loss_alpha, _intervalle_tolerable
+from utils_batch import evaluate, get_params, set_params, hessian_lambda_max
+from utils_mlp_cnn import make_model, random_direction, loss_alpha, _intervalle_tolerable
 
 
 COUL_TRAIN = "#5b4bc4"
