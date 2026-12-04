@@ -1,4 +1,4 @@
-"""Fonctions des exemples 1D, dans le même esprit que mathys_utils.py."""
+"""Fonctions des exemples 1D, dans le même esprit que utils_courbure_2d.py."""
 
 import numpy as np
 import matplotlib.pyplot as plt

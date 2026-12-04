@@ -39,7 +39,7 @@ transformations, pas toutes les réparamétrisations.
 - `resultats/mnist/campagne_sami/` : poids, historiques, métriques, coupe et manifeste.
 - `resultats/mnist/analyse_e1/` : associations, contrôles et figure.
 - `resultats/mnist/e3/` : contrôle complet et vérification contre le checkpoint E1.
-- `theorie/Sami_step1.ipynb` : théorie 1D et lien avec la Hessienne 2D.
+- `theorie/minima_1d.ipynb` : théorie 1D et lien avec la Hessienne 2D.
 
 ```bash
 python -m mesures.livraison_mnist --verify-only
