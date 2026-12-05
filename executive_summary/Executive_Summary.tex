@@ -1,141 +1,114 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[french]{babel}
-\usepackage[margin=1.65cm,headheight=14pt]{geometry}
-\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,fancyhdr}
+\usepackage[english,french]{babel}
+\usepackage[margin=1.50cm,headheight=13pt,footskip=16pt]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,fancyhdr,enumitem}
 \usepackage[hidelinks]{hyperref}
 \definecolor{accent}{HTML}{174C66}
-\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\definecolor{tint}{HTML}{F2F6F8}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small HDDL / Minima plats et généralisation}
-\fancyhead[R]{\small Mathys, Sami et Saad}
-\fancyfoot[L]{\footnotesize Synthèse des résultats MNIST / 4 décembre 2026}
-\fancyfoot[R]{\thepage/2}
-\newcommand{\bloc}[1]{\par\medskip\textbf{\textcolor{accent}{#1}}\par}
+\fancyhead[L]{\small HDDL · Minima plats et généralisation}
+\fancyhead[R]{\small Chaquir, Benjelloun Harzimi, Thiramany}
+\fancyfoot[L]{\footnotesize Synthèse des résultats MNIST · décembre 2026}
+\fancyfoot[R]{\footnotesize\thepage/2}
+\newcommand{\bloc}[1]{\par\vspace{4.5pt}\textbf{\textcolor{accent}{#1}}\par\nopagebreak}
 \input{chiffres.tex}
+
 \begin{document}
-{\LARGE\bfseries\color{accent} Do flat minima generalize better?}\par
-{\large Une association globale qui ne suffit pas à isoler l'effet de la platitude}
+{\Large\bfseries\color{accent}\foreignlanguage{english}{Do flat minima generalize better?}}\hfill{\small\color{black!70} Sami Chaquir, Saad Benjelloun Harzimi, Mathys Thiramany}\par
+{\normalsize\emph{Une association globale qui ne suffit pas à isoler un effet propre de la platitude au-delà de $(\eta, B)$}}
 
-\bloc{Question et hypothèses}
-Un réseau moins sensible aux perturbations de ses poids généralise-t-il mieux,
-\emph{au-delà} de son taux d'apprentissage $\eta$ et de sa taille de batch $B$ ?
-H1 attend une association négative entre sharpness et accuracy test ; H2 attend
-une association positive entre sharpness et baisse d'accuracy sous shift.
-Nous comparons les rangs par Kendall $\tau_b$, en global puis entre modèles de
-mêmes $(\eta,B)$. E3 contrôle séparément la dépendance de la mesure aux coordonnées.
+\vspace{2pt}
+\noindent\colorbox{tint}{%
+\begin{tabular}{@{}!{\color{accent}\vrule width 2.2pt}@{\hspace{7pt}}p{\dimexpr\linewidth-2\fboxsep-9.2pt\relax}@{}}
+\textbf{\textcolor{accent}{À retenir}}
+\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=1.5pt,parsep=0pt,partopsep=0pt]
+  \item \textbf{Tendance globale favorable :} sur \NbModeles{} MLP MNIST ($L_{\text{train}}\le 0{,}01$), une sharpness élémentaire $\widehat S_r$ plus faible s'associe globalement à une meilleure accuracy test en E1 ($\tau_b=\TauEUn$, IC $95\,\%$ exploratoire $\ICEUn$) et à une moindre baisse moyenne sous neuf corruptions en E2 ($\tau_b=+\TauEDeux$, $\ICEDeux$).
+  \item \textbf{Effet non isolé au-delà de $(\eta,B)$ :} à $(\eta,B)$ fixés, le contrôle devient non concluant en E1 ($\tau_{\text{strat}}=\TauEUnFixe$, $\ICEUnFixe$) et s'inverse en E2 ($\tau_{\text{strat}}=\TauEDeuxFixe$, $\ICEDeuxFixe$ ; borne supérieure de l'IC proche de $0$), et $\eta/B$ est plus fortement associé à la baisse que $\widehat S_r$ ($\tau_b=\TauEDeuxEtaB$ contre $+\TauEDeux$).
+  \item \textbf{Conclusion :} la mesure relative $\widehat S_r$ est invariante aux rééchelonnements positifs par neurone (E3), mais nos données ne soutiennent pas un avantage propre de la platitude au-delà de $(\eta,B)$ dans cette grille ; trancher exigerait une intervention directe sur la platitude à $\eta/B$ fixé (SAM, SWAD).
+\end{itemize}
+\end{tabular}}
 
-\bloc{Protocole commun : 60 MLP effectivement entraînés}
-MNIST, pixels divisés par 255 ; MLP $784\to64\to10$ avec ReLU, SGD sans momentum.
-Le train officiel est séparé en 50\,000 images train et 10\,000 validation
-(stratification, graine 42) ; les 10\,000 images du test officiel sont conservées.
-La grille croise $\eta\in\{0{,}02;0{,}05;0{,}1;0{,}2\}$,
-$B\in\{16;64;256\}$ et cinq graines. À graine fixée, même initialisation.
-L'arrêt se fait en fin d'époque à loss train $\leq0{,}01$, avec plafond de 3\,000
-époques : \textbf{60/60 modèles convergent}. Les losses finales vont de 0,00407 à
-0,01000 ; ce seuil n'égalise donc ni les losses ni le budget d'optimisation.
+\bloc{État de l'art et question ouverte}
+L'hypothèse des minima plats s'appuie sur la longueur de description minimale (MDL) [1], des bornes PAC-Bayésiennes [5] et l'écart observé aux grands batchs [2]. Sur plus de $10\,000$ CNN, Jiang et al. [4] classent les mesures de sharpness adaptées à la magnitude des poids parmi les plus prometteuses, tandis que SAM [5] et SWAD [6] relient la recherche de platitude à des gains de généralisation, y compris hors domaine [6]. À l'inverse, Dinh et al. [3] montrent la non-invariance des mesures euclidiennes aux réparamétrisations ReLU, et Andriushchenko et al. [7] observent que la sharpness adaptative suit surtout le taux d'apprentissage, voire corrèle en sens inverse avec l'erreur hors distribution. \textbf{La question non tranchée reste de savoir si une mesure invariante d'échelle prédit généralisation et robustesse au-delà de $(\eta,B)$, ou reflète surtout le régime d'optimisation.}
 
-\bloc{Définition opérationnelle de la platitude}
-Pour la cross-entropy moyenne sur tout l'entraînement, nous utilisons
+\bloc{Question, hypothèses et critères d'évaluation}
+Un réseau moins sensible aux perturbations relatives de ses poids généralise-t-il mieux, \emph{au-delà} de $\eta$ et $B$ ? \textbf{H1 (E1)} attend une association négative entre $\widehat S_r$ et l'accuracy test propre ; \textbf{H2 (E2)} attend une association positive entre $\widehat S_r$ et la baisse moyenne sur neuf conditions de shift (critère principal fixé dans le protocole commun). Une association globale seule ne démontre pas un apport au-delà de $(\eta,B)$ : soutenir H1 ou H2 requiert le signe attendu à $(\eta,B)$ fixés ($\tau$ stratifié, IC excluant $0$). Un IC contenant $0$ rend ce contrôle non concluant sans réfuter l'hypothèse ; un signe opposé hors $0$ contredit le sens attendu dans cette grille. \textbf{E3} contrôle préalablement l'invariance aux coordonnées.
+
+\bloc{Protocole commun (\NbModeles{} MLP MNIST) et mesure de platitude $\widehat S_r$}
+MNIST (pixels$/255$), MLP $784\to64\to10$ (ReLU), SGD sans momentum ; split stratifié (graine $42$) de $50\,000$ images train, $10\,000$ validation et $10\,000$ test officiel. La grille croise $\eta\in\{0{,}02;\,0{,}05;\,0{,}1;\,0{,}2\}$, $B\in\{16;\,64;\,256\}$ et cinq graines (même initialisation par graine). Arrêt en fin d'époque à cross-entropy train $L\le 0{,}01$ (plafond $3\,000$ époques) : \textbf{\NbConverges/\NbModeles{} modèles convergent}, avec des losses finales de \LossMin{} à \LossMax{} (ce seuil n'égalise donc ni les losses ni le nombre de mises à jour).
+
+Sur la cross-entropy moyenne $L$ de tout l'entraînement, nous estimons la sharpness relative $S_r$ par :
 \[
-\delta_k=r|w|\odot z_k,\quad z_k\sim\mathcal N(0,I),\qquad
-\widehat S_r(w)=\frac1K\sum_{k=1}^{K}
-\left[\frac{L(w+\delta_k)+L(w-\delta_k)}{2}-L(w)\right],
-\quad r=0{,}05,\ K=20.
+\delta_k = r\,|w|\odot z_k,\quad z_k\sim\mathcal N(0,I),\qquad
+\widehat S_r(w) = \frac{1}{K}\sum_{k=1}^{K}\left[\frac{L(w+\delta_k)+L(w-\delta_k)}{2}-L(w)\right],\quad r=0{,}05,\ K=20.
 \]
-Les mesures sont en float64, avec graine de mesure 0. Une petite valeur signifie
-une faible hausse moyenne, pas une borne du pire cas ni une valeur propre de
-Hessienne. Le bruit est relatif : un poids nul ne bouge pas. Poids, buffers et modes
-sont restaurés après mesure. La symétrisation supprime le terme linéaire de Taylor
-lorsque la perte est localement lisse.
+La normalisation élément par élément par $|w|$ vise l'invariance aux rééchelonnements positifs ReLU (vérifiée par E3 ; un poids nul reste nul) et la symétrisation annule le terme linéaire de Taylor lorsque $L$ est localement lisse. Une petite valeur de $\widehat S_r$ traduit une faible hausse moyenne pour un écart-type relatif $r$, non une borne du pire cas ni une valeur propre de Hessienne.
 
-\bloc{E1 et E2 : résultat principal et contrôle des hyperparamètres}
-\begin{center}\small
+\bloc{E3 · Validation de la mesure face aux réparamétrisations ReLU}
+Pour $f(x)=W_2\operatorname{ReLU}(W_1x+b_1)+b_2$, toute matrice diagonale positive $C$ donne $W'_1=CW_1$, $b'_1=Cb_1$, $W'_2=W_2C^{-1}$, $b'_2=b_2$ sans modifier la fonction. Testée sur un MLP convergé (loss \ETroisLoss, \ETroisEpoques{} époques, $20$ bruits appariés ; référence $=1{,}000$) :
+
+{\centering\small
 \begin{tabular}{lcc}\toprule
-Association avec $\widehat S_r$ & Global : $\tau_b$ [IC 95\,\%] & Mêmes $(\eta,B)$ : $\tau$ stratifié [IC]\\\midrule
-E1 : accuracy test & $\TauEUn\;\ICEUn$ & $\TauEUnFixe\;\ICEUnFixe$\\
-E2 : baisse moyenne & $\TauEDeux\;\ICEDeux$ & $\TauEDeuxFixe\;\ICEDeuxFixe$\\\bottomrule
-\end{tabular}
-\end{center}
-Les IC sont exploratoires : 2\,000 bootstrap par \emph{graines d'entraînement
-entières}, en conservant toutes leurs configurations, sur un test d'images fixe.
-Le $\tau$ stratifié ne compare que les paires de même $\eta$ \emph{et} même $B$.
-Un IC contenant zéro ne réfute pas l'hypothèse : il rend ce contrôle non concluant.
+Plage d'échelles par neurone & Ratio $\widehat S_r$ élémentaire & Ratio sharpness par tenseur\\\midrule
+$[0{,}1;\,10]$ & $\ETroisRatioElemUn$ & $\ETroisRatioTensUn$\\
+$[0{,}01;\,100]$ & $\ETroisRatioElemDeux$ & $\ETroisRatioTensDeux$\\\bottomrule
+\end{tabular}\par}
 
-\begin{center}
-\includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{figures/synthese.png}\par
-{\footnotesize Chaque point est un MLP. Les tendances globales visibles ne démontrent
-pas un effet indépendant des hyperparamètres ; le tableau donne le contrôle apparié.}
-\end{center}
+L'écart maximal des logits est $\ETroisMaxLogit$ et $\widehat S_r$ reste à $\ETroisSharpElem$, alors que la mesure par tenseur est multipliée par plus de $5\times 10^5$ (objection de Dinh et al. [3]). Cette invariance vaut pour les échelles positives ReLU, non pour toute transformation.
 
-\clearpage
-\bloc{E1 : généralisation sur le test propre}
-L'accuracy test varie de 97,31 à 97,79\,\%. La corrélation globale va dans le sens
-de H1, mais le contrôle à $(\eta,B)$ fixés atteint zéro dans son IC. Les IC à batch
-16 et 256 fixés contiennent également zéro. Une comparaison prédictive
-complémentaire utilise une Ridge ($\alpha=1$) sur $\log\eta$, $\log B$ et leur
-interaction, puis ajoute la sharpness. En laissant une graine entière de côté,
-la MSE moyenne passe de $1{,}138\times10^{-6}$ à $9{,}246\times10^{-7}$, soit
-$-18{,}7\,\%$, avec amélioration sur quatre graines sur cinq. Ce résultat est
-exploratoire : les folds sont dépendants et partagent le même test d'images.
+\par\vspace{4.5pt}\noindent
+\begin{minipage}{\linewidth}
+\textbf{\textcolor{accent}{Résultats principaux E1 et E2 : association globale vs contrôle de $(\eta,B)$}}\par\vspace{3pt}
+{\centering\small
+\begin{tabular}{lcc}\toprule
+Association avec $\widehat S_r$ & Global : $\tau_b$ [IC $95\,\%$] & Mêmes $(\eta,B)$ : $\tau$ stratifié [IC $95\,\%$]\\\midrule
+E1 : accuracy test propre & $\TauEUn\;\ICEUn$ & $\TauEUnFixe\;\ICEUnFixe$\\
+E2 : baisse moyenne (9 shifts) & $+\TauEDeux\;\ICEDeux$ & $\TauEDeuxFixe\;\ICEDeuxFixe$\\\bottomrule
+\end{tabular}\par}\vspace{3pt}
+Les rangs sont comparés par Kendall $\tau_b$ ; le $\tau$ stratifié ne compare que les paires de mêmes $(\eta,B)$. Les IC à $95\,\%$ sont exploratoires ($2\,000$ bootstrap par \emph{graines d'entraînement entières}, sur test fixe).
+\end{minipage}
 
-\bloc{E2 : robustesse aux changements d'images}
-Les mêmes 60 modèles sont évalués sans réentraînement sous bruit gaussien,
-translation sous-pixel et réduction de contraste, chacun à trois sévérités.
-Les paramètres sont calibrés \emph{sur la validation uniquement} pour viser des
-baisses de 5, 15 et 30 points, puis figés. Les modèles voient les mêmes images
-pour les cinq graines de shift ; le contraste est déterministe. La baisse est
-accuracy propre moins accuracy modifiée, et le critère principal est la moyenne
-des neuf conditions par modèle : 540 lignes agrégées, 2\,700 évaluations.
+\par\vspace{5pt}\noindent
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/synthese.png}\par\vspace{2pt}
+{\footnotesize\textbf{Figure 1.} Accuracy test propre (E1, gauche) et baisse moyenne sur neuf shifts (E2, droite) selon $\widehat S_r$ (\NbModeles{} MLP ; couleur $=\eta/B$ en $\log_{10}$, forme $=B$, soit $5$ graines par couple couleur--forme). La tendance globale suit le gradient de $\eta/B$, mais au sein d'un même $(\eta,B)$ les $5$ graines ne suivent pas cette pente (contrôle non concluant en E1, inversion en E2).}
+\end{minipage}
 
-Le tiers le plus plat perd en moyenne \textbf{14,56 points}, contre \textbf{22,53}
-pour le plus pointu. Pourtant, à $(\eta,B)$ fixés, le signe s'inverse
-($\tau=-0{,}367$). H2 n'est donc pas soutenue au-delà des hyperparamètres dans
-cette grille. Les associations globales de $\eta/B$ et de la norme des poids
-avec la baisse sont plus fortes en valeur absolue ($-0{,}632$ et $-0{,}603$), sans
-que cela démontre une meilleure prédiction hors échantillon. Les résultats
-diffèrent selon la transformation : le $\tau$ stratifié est positif pour la
-translation S1. Les neuf comparaisons séparées sont secondaires et descriptives.
+\bloc{E1 · Généralisation sur le test propre}
+L'accuracy test va de $\AccMin$ à $\AccMax\,\%$. En global, $\widehat S_r$ ($\tau_b=\TauEUn$) et $\eta/B$ ($\tau_b=+\TauEUnEtaB$) sont d'amplitude comparable, mais le contrôle à $(\eta,B)$ fixés atteint zéro ($\ICEUnFixe$) ; à $B$ fixé, seul $B=64$ donne un IC excluant $0$ ($\tau_b=\TauEUnBSoixanteQuatre$ $\ICEUnBSoixanteQuatre$) ; les IC à $B=16$ et $256$ contiennent $0$. En exploratoire, ajouter $\widehat S_r$ à une Ridge ($\alpha=1$) sur $\log\eta$, $\log B$ et leur interaction réduit la MSE hors graine de $\RidgeBaseMSE$ à $\RidgeSharpMSE$ ($\RidgeGainPct\,\%$, \RidgeFoldsPos/5 graines ; folds dépendants, même test).
 
-\bloc{E3 : même fonction, sharpness différente selon la définition}
-Pour $f(x)=W_2\operatorname{ReLU}(W_1x+b_1)+b_2$, une matrice diagonale positive
-$C$ permet la transformation $W'_1=CW_1$, $b'_1=Cb_1$, $W'_2=W_2C^{-1}$,
-$b'_2=b_2$, qui conserve la fonction. Nous la testons sur un MLP convergé
-(loss 0,006858, 16 époques), avec 20 bruits appariés par condition.
-\begin{center}\small
-\begin{tabular}{lrr}\toprule
-Échelles par neurone & Ratio sharpness élémentaire & Ratio sharpness par tenseur\\\midrule
-Toutes égales à 1 & 1,000 & 1,000\\
-$[0{,}1;10]$ & 1,000 & 926,93\\
-$[0{,}01;100]$ & 1,000 & 539\,478,86\\\bottomrule
-\end{tabular}\end{center}
-L'écart maximal des logits est $5{,}15\times10^{-14}$. La mesure élémentaire reste
-à 0,00086919, alors que le bruit normalisé par tenseur modifie fortement la mesure.
-Cela illustre l'objection de réparamétrisation de Dinh et al. [3]. L'invariance
-élémentaire concerne ici les échelles positives ReLU, pas toute transformation.
+\bloc{E2 · Robustesse aux corruptions d'images}
+Les \NbModeles{} modèles sont évalués sans réentraînement sous bruit gaussien, translation sous-pixel et contraste ($3$ sévérités calibrées \emph{sur la validation uniquement} pour viser $5$, $15$ et $30$ points de baisse, puis figées ; mêmes images, $5$ graines de shift, contraste déterministe ; \EDeuxLignes{} lignes, \EDeuxEvals{} évaluations ; baisse $=$ accuracy propre $-$ modifiée, critère principal $=$ moyenne des $9$ conditions). En global, le tiers le plus plat perd \textbf{\EDeuxPlat{} points} contre \textbf{\EDeuxPointu{}} pour le plus pointu ($\tau_b=+\TauEDeux$), mais à $(\eta,B)$ fixés le signe s'inverse ($\tau_{\text{strat}}=\TauEDeuxFixe$, $\ICEDeuxFixe$) : H2 n'est pas soutenue au-delà de $(\eta,B)$. En global, $\eta/B$ ($\TauEDeuxEtaB$) et $\|w\|_2$ ($\TauEDeuxNorme$) corrèlent plus fortement avec la baisse que $\widehat S_r$, sans preuve de meilleure prédiction hors échantillon. Par shift, le $\tau$ stratifié est positif en translation S1 ($+\TauEDeuxTransSUnFixe$, $\ICEDeuxTransSUnFixe$), parmi neuf analyses secondaires descriptives.
 
-\bloc{Conclusion, limites et contributions}
-\textbf{Dans cette grille, les minima moins sensibles sont globalement associés
-à de meilleures performances ; l'avantage au-delà de $(\eta,B)$ n'est pas établi
-pour E1 et n'est pas soutenu par le critère moyen E2.} Aucun résultat n'identifie
-une relation causale. Limites : cinq graines, une architecture, un split, IC
-exploratoires et comparaisons multiples non corrigées. Les corruptions conservent
-les labels sans garantir la lisibilité de tous les chiffres ni un covariate shift
-strict. Une coupe de loss ne représente qu'une direction.
+\bloc{Conclusion, limites, ouverture et contributions}
+\textbf{Dans cette grille, des minima moins sensibles s'associent globalement à de meilleures performances, mais un avantage propre au-delà de $(\eta,B)$ n'est pas établi pour E1 et n'est pas soutenu pour le critère moyen E2.} Aucun résultat n'établit de causalité. \emph{Limites :} $5$ graines, $1$ architecture, $1$ split, IC exploratoires, comparaisons multiples non corrigées ; corruptions conservant les labels sans garantir lisibilité ni covariate shift strict. \emph{Ouverture :} trancher l'effet propre de la platitude exigerait une intervention directe à $\eta/B$ fixé, via SAM [5] ou SWAD [6].
 
-Mathys apporte l'étude de courbure 2D et des expériences complémentaires MLP/CNN
-à budget de mises à jour fixé ; leur sous-ensemble MNIST, normalisation et
-architectures diffèrent, donc leurs chiffres ne sont pas agrégés ici.
-Sami fournit la mesure, la campagne commune, E1 et E3 ; Saad fournit les shifts et E2.
-Les 60 checkpoints sont vérifiés ; les 31 tests passent et E2 a été réévalué
-avec CSV et statistiques identiques. Source et reproduction :
-\href{https://github.com/samichaquir/Projet_HDDL_flat_minima}{github.com/samichaquir/Projet\_HDDL\_flat\_minima}.
+\emph{Études complémentaires de Mathys (protocole différent, chiffres non agrégés) :} outre une étude de courbure 2D, sur $2$ architectures (MLP $784\to256\to256\to10$, petit CNN) $\times$ $2$ batchs ($B\in\{32;\,2\,048\}$) $\times$ $3$ graines ($10\,000$ images train MNIST, mises à jour fixées), le petit batch donne des minima plus plats ($\lambda_{\max}$ plus faible, coupe plus large) ; entre le CNN le plus plat et le plus pointu ($2$ modèles), $G=L_{\text{test}}-L_{\text{train}}$ reste plus faible pour le plus plat sous bruit et contraste ; mais à $B$ fixé, la largeur ne prédit pas $G$ modèle par modèle, ce qui rejoint notre contrôle stratifié.
+% Option A (alternative courte pour le groupe) :
+% Mathys complète le dépôt par une étude de courbure 2D et des expériences MLP/CNN à budget de mises à jour fixé (sous-ensemble MNIST, normalisation et architectures différents ; résultats non agrégés ici).
 
-{\footnotesize
+\emph{Contributions et reproduction :} Sami (mesure $\widehat S_r$, campagne, E1, E3), Saad (shifts, E2), Mathys (courbure 2D, compléments MLP/CNN). \NbModeles{} checkpoints vérifiés, \NbTests{} tests unitaires : \href{https://github.com/samichaquir/Projet_HDDL_flat_minima}{github.com/samichaquir/Projet\_HDDL\_flat\_minima}.
+
+\par\vspace{4pt}\noindent\rule{\linewidth}{0.4pt}\par\vspace{2pt}
+{\footnotesize\setlength{\parskip}{1pt}
+\textbf{Références.}
 [1] Hochreiter \& Schmidhuber (1997), \emph{Flat Minima}, Neural Computation.
 [2] Keskar et al. (2017), \emph{On Large-Batch Training for Deep Learning}, ICLR.
 [3] Dinh et al. (2017), \emph{Sharp Minima Can Generalize For Deep Nets}, ICML.
-Hypothèse historique [1], comparaison des batchs [2], limites des coordonnées [3].}
+[4] Jiang et al. (2020), \emph{Fantastic Generalization Measures and Where to Find Them}, ICLR.
+[5] Foret et al. (2021), \emph{Sharpness-Aware Minimization}, ICLR.
+[6] Cha et al. (2021), \emph{SWAD: Domain Generalization by Seeking Flat Minima}, NeurIPS.
+[7] Andriushchenko et al. (2023), \emph{A Modern Look at the Relationship between Sharpness and Generalization}, ICML.}
 \end{document}
