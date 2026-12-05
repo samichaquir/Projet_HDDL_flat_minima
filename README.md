@@ -2,6 +2,9 @@
 
 **[Lire l'executive summary (2 pages, PDF)](Executive_Summary.pdf)**
 
+[Protocole](PROTOCOLE.md) · [E1 / E3](mesures/README.md) · [E2](donnees/README.md) ·
+[Compléments de Mathys](modeles/README.md) · [Vérifications automatiques](https://github.com/samichaquir/Projet_HDDL_flat_minima/actions/workflows/verification.yml)
+
 La sensibilité locale des poids (sharpness `S_r`) explique-t-elle la généralisation et la robustesse au-delà du taux d'apprentissage `η` et de la taille de batch `B` ?
 
 - **H1 (généralisation, E1) :** association attendue négative entre `S_r` et l'accuracy sur le test propre.
@@ -59,6 +62,10 @@ Sur 60 MLP MNIST convergés (`η × B × 5 graines`), la réponse courte est nua
 - `requirements*.txt` : fichiers de dépendances (minimal, versions figées CPU, notebooks).
 
 **Compléments (études de Mathys, protocole distinct, chiffres non agrégés avec E1/E2)**
+
+Le [guide des compléments](modeles/README.md) précise leur ordre de lecture, leur
+exécution et les limites des résultats enregistrés, notamment des chronométrages.
+
 - [theorie/courbure_2d_hessienne.ipynb](theorie/courbure_2d_hessienne.ipynb) et `theorie/utils_courbure_2d.py` : courbure 2D et spectre de la Hessienne.
 - [modeles/complement_batch_a_mises_a_jour_fixees.ipynb](modeles/complement_batch_a_mises_a_jour_fixees.ipynb), [complement_mlp_cnn_shifts.ipynb](modeles/complement_mlp_cnn_shifts.ipynb) et [complement_convergence_cout.ipynb](modeles/complement_convergence_cout.ipynb) (avec `utils_*.py`) : études complémentaires MLP/CNN sur sous-ensemble MNIST avec normalisation et budget de mises à jour différents.
 
@@ -75,6 +82,12 @@ Trois fichiers de dépendances selon l'usage :
 - **Pour exécuter les notebooks** ([requirements-notebooks.txt](requirements-notebooks.txt)) : `pip install -r requirements-notebooks.txt`
 
 MNIST est téléchargé automatiquement dans `data/` au premier chargement. Toutes les relances ci-dessous écrivent dans `results/` (ignoré par Git) et n'écrasent pas `resultats/`.
+
+Après installation des dépendances des notebooks, `python scripts/verifier_depot.py`
+vérifie leurs structures, les liens locaux et l'intégration des utilitaires de Mathys
+sans entraînement. La CI exécute aussi les 31 tests unitaires et vérifie les 60
+checkpoints sur chaque push vers `main` et chaque pull request. Elle ne relance pas
+les campagnes longues des compléments.
 
 ### Commandes et durées mesurées sur CPU, depuis un clone neuf
 

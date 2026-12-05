@@ -19,9 +19,8 @@ Les exemples quadratiques expliquent la notion ; ils ne sont pas un test de gén
         code("""from pathlib import Path
 import sys, csv, json
 from IPython.display import display, Image
-ROOT = Path.cwd()
-if not (ROOT / 'experiment.py').exists():
-    ROOT = ROOT.parent
+ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents)
+            if (p / 'experiment.py').is_file())
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 BASE = ROOT / 'resultats/mnist'
@@ -144,7 +143,7 @@ sans adaptation sur le test. Un test d'intégration sur un modèle est livré s�
 Saad a livré E2 complet dans `resultats/mnist/e2/` : tau global +0,542,
 tau stratifié -0,367. Voir `donnees/README.md` pour les résultats et leurs limites.
 
-Pour refaire E1/E3, les commandes complètes sont dans le [README](README.md).
+Pour refaire E1/E3, les commandes complètes sont dans le [README](../README.md).
 Le rapport LaTeX individuel reste local dans `rapports/`.
 
 ### Trame orale (4 minutes)

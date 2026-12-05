@@ -3,6 +3,7 @@ import json
 import math
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -13,8 +14,8 @@ from torchvision import datasets
 from IPython.display import Markdown, display
 
 # fonctions des étapes 2 et 3 réutilisées telles quelles
-from utils_batch import evaluate, get_params, set_params, hessian_lambda_max
-from utils_mlp_cnn import make_model, random_direction, loss_alpha, _intervalle_tolerable
+from .utils_batch import evaluate, get_params, set_params, hessian_lambda_max
+from .utils_mlp_cnn import make_model, random_direction, loss_alpha, _intervalle_tolerable, OUTPUT
 
 
 COUL_TRAIN = "#5b4bc4"
@@ -178,6 +179,7 @@ def _cache_ecrit(cache, config, resultats):
         sortie[str(B)] = {k: v for k, v in r.items() if k != "model"}
         sortie[str(B)]["historique"] = {k: np.asarray(v).tolist()
                                         for k, v in r["historique"].items()}
+    Path(cache).parent.mkdir(parents=True, exist_ok=True)
     with open(cache, "w") as f:
         json.dump({"config": config, "resultats": sortie}, f)
 
@@ -214,8 +216,8 @@ def _lance(batch_sizes, X_train, y_train, X_val, y_val, X_test, y_test, config,
 
 
 def experience_epoques(batch_sizes, E, X_train, y_train, X_val, y_val, X_test, y_test,
-                       lr=0.1, seed=0, arch="cnn", cache="resultats_step4_epoques.json",
-                       dossier="modeles_step4"):
+                       lr=0.1, seed=0, arch="cnn", cache=OUTPUT / "resultats_step4_epoques.json",
+                       dossier=OUTPUT / "modeles_step4"):
     """Expérience A : même nombre d'époques E pour toutes les tailles de batch (donc
     E * n gradients d'exemples pour chacun, mais E * ceil(n / B) mises à jour).
     Évaluation sur train et validation à la fin de chaque époque (et à 1/8, 1/4, 1/2
@@ -243,8 +245,8 @@ def experience_epoques(batch_sizes, E, X_train, y_train, X_val, y_val, X_test, y
 
 def experience_loss_cible(batch_sizes, L_cible, X_train, y_train, X_val, y_val, X_test,
                           y_test, lr=0.1, seed=0, arch="cnn", controle=25, patience=2000,
-                          E_max=1500, cache="resultats_step4_cible.json",
-                          dossier="modeles_step4"):
+                          E_max=1500, cache=OUTPUT / "resultats_step4_cible.json",
+                          dossier=OUTPUT / "modeles_step4"):
     """Expérience B : chaque taille de batch est entraînée jusqu'à une loss
     d'entraînement comparable. Contrôle toutes les `controle` mises à jour (même
     fréquence pour tous les B) :

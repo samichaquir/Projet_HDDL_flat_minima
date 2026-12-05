@@ -1,6 +1,7 @@
 import copy
 import math
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -10,7 +11,10 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 # fonctions de l'étape 2 réutilisées telles quelles
-from utils_batch import load_mnist, MLP, evaluate, get_params, set_params, hessian_lambda_max
+from .utils_batch import load_mnist, MLP, evaluate, get_params, set_params, hessian_lambda_max
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "results" / "complements_mathys"
 
 
 COUL_TRAIN = "#5b4bc4"
@@ -575,7 +579,8 @@ def _tableau_plotly(t):
     return np.asarray(t, dtype=float)
 
 
-def charge_resultats_notebook(chemin="complement_mlp_cnn_shifts.ipynb", cache="resultats_step3.json"):
+def charge_resultats_notebook(chemin=Path(__file__).with_name("complement_mlp_cnn_shifts.ipynb"),
+                             cache=OUTPUT / "resultats_step3.json"):
     """Reconstruit les résultats de la grille (sections 3.1 à 3.4) à partir des sorties
     DÉJÀ ENREGISTRÉES dans le notebook, sans réentraîner ni réévaluer aucun modèle :
     - coupes L_train et L_test (même direction dir_seed = 0) : données des figures
@@ -658,6 +663,7 @@ def charge_resultats_notebook(chemin="complement_mlp_cnn_shifts.ipynb", cache="r
                  **{k: v for k, v in r.items() if k != "coupe"},
                  "coupe": {k: r["coupe"][k].tolist() for k in ("alphas", "train", "test")}}
                 for (a, b, s), r in resultats.items()]
+        Path(cache).parent.mkdir(parents=True, exist_ok=True)
         with open(cache, "w", encoding="utf-8") as f:
             json.dump(brut, f)
     print(f"{len(resultats)} modèles relus dans les sorties de {chemin} (aucun réentraînement)")
@@ -762,7 +768,8 @@ def tableau_platitude(resultats, E_tol=0.05):
     def f(x, n):
         return f"{x:.{n}f}".replace(".", ",").replace("-", "−") if np.isfinite(x) else "—"
 
-    md = [f"**Classement du plus plat (rang 1) au moins plat**, $E_{{\\text{{tol}}}} = {f(E_tol, 2).replace(",", "{,}")}$\n",
+    tolerance = f(E_tol, 2).replace(",", "{,}")
+    md = [f"**Classement du plus plat (rang 1) au moins plat**, $E_{{\\text{{tol}}}} = {tolerance}$\n",
           "| rang | $B$ | graine | $\\alpha_-$ | $\\alpha_+$ | largeur $\\alpha_+ - \\alpha_-$ | "
           "bits $\\log_2 \\frac{2}{\\alpha_+ - \\alpha_-}$ | $L_{\\text{train}}$ | $L_{\\text{test}}$ | "
           "$G = L_{\\text{test}} - L_{\\text{train}}$ | rang de $G$ | accuracy de test |",
@@ -879,7 +886,8 @@ def modeles_extremes(resultats, E_tol=0.05):
     return ordre[0], ordre[-1]
 
 
-def charge_modele(cle, X_train, y_train, lr, T, resultats_grille=None, dossier="modeles_step3"):
+def charge_modele(cle, X_train, y_train, lr, T, resultats_grille=None,
+                  dossier=OUTPUT / "modeles_step3"):
     """Récupère le réseau entraîné theta*_{B,s} de la section 3.1, sans relancer la grille :
     1. dans resultats_grille (variable `resultats` de la section 3.1 si le noyau l'a encore) ;
     2. sinon dans dossier/<arch>_B<B>_s<seed>.pt (sauvegarde d'un appel précédent) ;
@@ -931,7 +939,7 @@ def jeux_shiftes(X, X_ref, shifts=(("bruit", 0.3), ("translation", 1.0), ("contr
     output :
         jeux (list de dict) : un dict par shift {"kind", "param", "nom", "X"}
     """
-    from shifts import apply_shift_param
+    from donnees.shifts import apply_shift_param
     sigma = 1.0 / (X_ref.max() - X_ref.min())
     mu = -X_ref.min() * sigma
     X01 = X * sigma + mu                               # pixels dans [0, 1]
