@@ -1,0 +1,293 @@
+% Quatre slides principales et cinq annexes, environ quatre minutes. Pas de
+% nouvelle page de titre : cette partie clôt la présentation collective,
+% après Sami ; les annexes servent aux questions.
+
+% ================================================================ 1. Les shifts
+\begin{frame}{Neuf conditions de shift calibrées sur la validation}
+\vspace{-0.3em}
+\centering
+\includegraphics[width=0.90\linewidth,height=0.52\textheight,keepaspectratio]{shifts_grille.pdf}
+
+\vspace{0.35em}
+\raggedright
+\small
+\begin{itemize}\setlength{\itemsep}{0.25em}
+  \item \textbf{Covariate shift visé} : $p(x)$ change, $p(y\mid x)$ supposé inchangé (labels conservés).
+  \item Bruit, translation sous-pixel, contraste : calibrés en \textbf{validation} ($5/15/30$ pts), figés.
+  \item Mêmes images décalées ($5$ graines) pour les \res{$60$ MLP}, sans réentraînement.
+  \item \textbf{Label shift} analytique ($\mathrm{acc}' = \sum_k \pi'_k\,\mathrm{acc}_k$) : pas d'expérience dédiée.
+\end{itemize}
+\note{\textbf{Slide 1 -- 55 secondes.}
+Merci Sami. Sur ces mêmes soixante modèles, sans réentraînement, nous perturbons
+maintenant les images de test. Selon les modèles, la baisse d'accuracy, moyennée sur les
+neuf conditions, va alors de 12,00 à 26,25 points.
+\par
+Nous visons un \textit{covariate shift} : les images changent, les labels restent
+inchangés, sans garantie stricte sur chaque chiffre. Comme dans l'étude CNN de Mathys,
+nous utilisons trois familles : bruit gaussien, translation sous-pixel et contraste.
+Ici, trois sévérités sont calibrées sur la validation pour viser 5, 15 et 30 points de
+baisse, puis figées. Tous les modèles reçoivent exactement les mêmes images décalées.
+Enfin, le \textit{label shift} se traite analytiquement comme moyenne pondérée par
+classe, sans expérience dédiée.
+\par\textbf{Sources :} configs/shifts.json et resultats/mnist/e2/e2\_runs.csv.}
+\end{frame}
+
+% ================================================================ 2. E2 global
+\begin{frame}{E2 : globalement, les minima plats perdent moins}
+\vspace{-0.3em}
+\centering
+\includegraphics[width=\linewidth,height=0.53\textheight,keepaspectratio]{simpson_e2_A.pdf}
+
+\vspace{0.35em}
+\raggedright
+\small
+\begin{itemize}\setlength{\itemsep}{0.28em}
+  \item \textbf{H2 (critère principal)} : $\tau_b(\widehat{S}_r,\,\text{baisse moyenne})$ sur les $9$ conditions.
+  \item \textbf{Résultat global} : \res{$\tau_b = +0{,}542$} \ (IC 95\,\% exploratoire $[+0{,}478\,;\,+0{,}789]$).
+  \item Tiers plat : \res{$14{,}56$ pts} de baisse contre \res{$22{,}53$ pts} pour le tiers pointu ($+7{,}97$ pts).
+\end{itemize}
+\note{\textbf{Slide 2 -- 55 secondes.}
+Voici le résultat global d'E2. Notre critère principal pré-spécifié est le $\tau_b$ de
+Kendall entre la sharpness élémentaire $\widehat{S}_r$ et la baisse moyenne sur les
+neuf conditions.
+\par
+Chaque point représente l'un des soixante MLP. Le nuage monte de gauche à droite : les
+minima plus pointus vont avec une baisse plus forte. Le $\tau_b$ global vaut $+0{,}542$,
+avec un intervalle exploratoire à 95\,\% de $+0{,}478$ à $+0{,}789$. Le tiers le plus
+plat perd 14,56 points en moyenne, contre 22,53 points pour le plus pointu, soit près de
+8 points d'écart.
+\par
+Ce graphique semble donc soutenir H2. Mais regardez la couleur des points : elle suit le
+régime $\eta/B$, du jaune en bas à gauche au violet en haut à droite.
+\par\textbf{Sources :} resultats/mnist/e2/e2\_runs.csv et resultats/mnist/e2/e2\_statistics.json.}
+\end{frame}
+
+% ================================================================ 3. Paradoxe de Simpson
+\begin{frame}{Paradoxe de Simpson : l'association s'inverse à $(\eta, B)$ fixés}
+\vspace{-0.3em}
+\centering
+\includegraphics[width=\linewidth,height=0.49\textheight,keepaspectratio]{simpson_e2.pdf}
+
+\vspace{0.25em}
+\raggedright
+\small
+\begin{itemize}\setlength{\itemsep}{0.18em}
+  \item À $(\eta, B)$ fixés, inversion : \res{$\tau_{\text{strat}} = -0{,}367$} $[-0{,}667\,;\,-0{,}042]$ (IC exploratoire).
+  \item Régime $\eta/B$ : \res{$|\tau_b| = 0{,}632$} vs $0{,}542$ pour $\widehat{S}_r$ (association négative : $\eta/B$ élevé va avec une baisse plus faible).
+  \item La tendance globale suit $\eta/B$ ; à régime fixé, $\widehat{S}_r$ ne prédit pas la robustesse.
+  \item \textit{Prudence} : borne IC proche de $0$ ($-0{,}042$), positif en translation (S1 $+0{,}383$).
+\end{itemize}
+\note{\textbf{Slide 3 -- 65 secondes.}
+C'est un paradoxe de Simpson.
+\par
+À gauche, les données brutes donnent $\tau_b = +0{,}542$. À droite, nous centrons chaque
+point par la moyenne de sa cellule $(\eta, B)$ : on retire la part liée au régime pour
+ne garder que la variation entre les cinq graines d'un même réglage. La pente s'inverse.
+Comme Sami pour E1, nous calculons le $\tau$ stratifié, limité aux paires de mêmes $\eta$
+et $B$ : il vaut $-0{,}367$, avec un intervalle exploratoire de $-0{,}667$ à $-0{,}042$.
+\par
+En global, $\eta/B$ est plus fortement associé à la baisse que $\widehat{S}_r$ :
+$|\tau_b| = 0{,}632$ contre $0{,}542$, avec une association négative car un $\eta/B$
+élevé va avec une baisse plus faible. Restons prudents : nous n'avons que cinq graines
+par cellule, la borne supérieure de l'intervalle stratifié frôle zéro, et la translation
+garde un signe positif ($+0{,}383$ en sévérité 1).
+\par\textbf{Sources :} resultats/mnist/e2/e2\_runs.csv et resultats/mnist/e2/e2\_statistics.json.}
+\end{frame}
+
+% ================================================================ 4. Conclusion et limites
+\begin{frame}{Conclusion : aucun effet propre établi au-delà de $(\eta, B)$}
+\vspace{0.3em}
+\normalsize
+\begin{itemize}\setlength{\itemsep}{0.75em}
+  \item \textbf{Réponse} : $\widehat{S}_r$ invariante aux rééchelonnements positifs par neurone (E3) ; au-delà de $(\eta, B)$, H1 \res{non établie} ($\tau_{\text{strat}} = -0{,}293$) et H2 \res{non soutenue} ($\tau_{\text{strat}} = -0{,}367$).
+  \item \textbf{Littérature} : cohérent avec Andriushchenko et al.\ (2023) (sharpness qui suit surtout le taux d'apprentissage).
+  \item \textbf{Limites} : $5$ graines $\cdot$ $1$ MLP, MNIST $\cdot$ IC exploratoires, corrélation sans causalité.
+  \item \textbf{Ouverture} : intervenir sur la platitude à $\eta/B$ fixé (\textbf{SAM}, Foret et al.\ 2021 ; \textbf{SWAD}, Cha et al.\ 2021).
+\end{itemize}
+\note{\textbf{Slide 4 -- 60 secondes.}
+Pour conclure tout le projet : notre mesure $\widehat{S}_r$ est invariante aux
+rééchelonnements positifs par neurone en E3. Mais au-delà de $(\eta, B)$, H1 n'est pas
+établie ($\tau_{\text{strat}} = -0{,}293$) et H2 n'est pas soutenue
+($\tau_{\text{strat}} = -0{,}367$).
+\par
+Cela rejoint les études complémentaires de Mathys --- protocole différent, chiffres non
+agrégés : à batch fixé, la largeur ne prédit pas $G$ modèle par modèle. C'est aussi
+cohérent avec Andriushchenko et al.\ (2023), où la sharpness suit surtout le taux
+d'apprentissage.
+\par
+Nos trois limites : cinq graines, un seul MLP sur MNIST, et des intervalles exploratoires
+sur des corrélations, jamais une causalité. Trancher le rôle propre de la platitude
+exigerait une intervention directe à $\eta/B$ fixé, avec SAM ou SWAD. Merci pour votre
+attention, nous sommes à votre disposition pour vos questions.
+\par\textbf{Sources :} resultats/mnist/e3/e3.csv, resultats/mnist/analyse\_e1/controls.json
+et resultats/mnist/e2/e2\_statistics.json.}
+\end{frame}
+\note{\textbf{Slide 4 (suite) -- Questions du jury.}
+\par\textbf{Si question :} « Pourquoi ne pas avoir utilisé SAM ou SWAD dans vos
+expériences ? » Notre protocole cherchait d'abord à tester proprement l'hypothèse
+corrélationnelle sur une grille SGD contrôlée et entièrement reproductible (soixante
+modèles convergés, mesure invariante vérifiée par E3). Introduire SAM ou SWAD aurait
+ajouté des hyperparamètres propres (rayon de perturbation $\rho$, fenêtre de moyenne) et
+demandé une seconde campagne complète. C'est précisément ce résultat négatif contrôlé qui
+motive SAM ou SWAD à $\eta/B$ fixé comme prochaine étape interventionnelle.
+\par\textbf{Si question :} « Les résultats CNN de Mathys semblent favorables aux minima
+plats sous shift : est-ce contradictoire avec votre conclusion ? » Non. Sur un protocole
+différent (CNN, chiffres non agrégés), Mathys compare deux modèles seulement, $B = 32$
+(plus plat) et $B = 2\,048$ (plus pointu) à $\eta$ fixé : c'est une comparaison entre
+régimes, comme notre $\tau$ global, et $G = L_{\text{test}} - L_{\text{train}}$ y reste
+plus faible pour le plus plat sous bruit et contraste. À $B$ fixé, la largeur ne prédit
+pas $G$ modèle par modèle, ce qui rejoint notre contrôle stratifié.}
+
+% ================================================================ Séparation Annexes
+\begin{frame}
+\vfill
+\begin{center}
+{\Large\bfseries\color{framboise} Annexes\par}
+\vspace{0.5em}
+{\color{framboise}\rule{0.35\linewidth}{0.6pt}\par}
+\vspace{0.5em}
+{\small Éléments de réponse aux questions du jury\par}
+\end{center}
+\vfill
+\end{frame}
+
+% ================================================================ Annexe 1 : tau par condition
+\begin{frame}{Annexe — E2 par condition : détail des neuf shifts}
+\vspace{-0.3em}
+\centering
+\includegraphics[width=0.95\linewidth,height=0.52\textheight,keepaspectratio]{e2_tau.pdf}
+
+\vspace{0.35em}
+\raggedright
+\small
+\begin{itemize}\setlength{\itemsep}{0.25em}
+  \item En global, les $9$ conditions sont positives ($\tau_b$ de $+0{,}437$ à $+0{,}636$).
+  \item En stratifié : bruit ($-0{,}267$ à $-0{,}333$) et contraste ($-0{,}317$ à $-0{,}367$) sont négatifs ; les trois sévérités de translation sont positives (S1 $+0{,}383$, S2 $+0{,}233$, S3 $+0{,}017$), mais seul l'IC de S1 $[+0{,}042\,;\,+0{,}708]$ exclut $0$.
+  \item Analyses secondaires descriptives, sans correction pour comparaisons multiples.
+\end{itemize}
+\note{\textbf{Si question :} « Pourquoi la translation garde-t-elle un $\tau$ stratifié
+positif contrairement au bruit et au contraste ? » En stratifié, les trois sévérités de
+translation sont effectivement positives ($+0{,}383$, $+0{,}233$, $+0{,}017$), mais seul
+l'intervalle de la sévérité 1 ($[+0{,}042\,;\,+0{,}708]$) exclut zéro. Nous n'en tirons
+pas d'explication : un IC excluant 0 sur neuf analyses non corrigées est compatible avec
+le hasard.}
+\end{frame}
+
+% ================================================================ Annexe 2 : contrôle accuracy sous shift
+\begin{frame}{Annexe — Contrôle par l'accuracy sous shift}
+\vspace{0.2em}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Critère (moy.\ $9$ conditions) & Global $\tau_b$ [IC 95\,\%] & Stratifié $\tau$ [IC 95\,\%] \\
+\midrule
+Baisse d'accuracy (principal) & $+0{,}542\ [+0{,}478\,;\,+0{,}789]$ & $-0{,}367\ [-0{,}667\,;\,-0{,}042]$ \\
+Accuracy sous shift (contrôle) & \res{$-0{,}550$}\ $[-0{,}792\,;\,-0{,}481]$ & \res{$+0{,}350$}\ $[0{,}000\,;\,+0{,}667]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.5em}
+\small
+\begin{itemize}\setlength{\itemsep}{0.35em}
+  \item L'accuracy propre varie peu : de $97{,}31\,\%$ à $97{,}79\,\%$ (amplitude $0{,}48$ point), contre $12{,}00$ à $26{,}25$ points de baisse sous shift.
+  \item Remplacer la baisse par l'accuracy sous shift conserve la même force en global et la même inversion à $(\eta, B)$ fixés (IC stratifié $[0{,}000\,;\,+0{,}667]$, qui touche $0$).
+  \item L'association observée ne vient donc pas seulement d'un point de départ propre plus élevé.
+\end{itemize}
+\note{\textbf{Si question :} « L'association en E2 ne vient-elle pas simplement du fait
+que les modèles plats partent d'une meilleure accuracy propre ? » Pas seulement. D'abord,
+l'accuracy propre ne varie que de 0,48 point entre nos soixante modèles (97,31\,\% à
+97,79\,\%), ce qui est très faible devant des baisses de 12 à 26 points. Ensuite, quand
+on remplace la baisse par l'accuracy sous shift moyenne, on retrouve la même association
+en global ($\tau_b = -0{,}550$) et le même sens à $(\eta, B)$ fixés
+($\tau_{\text{strat}} = +0{,}350$), avec un IC stratifié $[0{,}000\,;\,+0{,}667]$ qui
+touche 0.}
+\end{frame}
+
+% ================================================================ Annexe 3 : sévérités calibrées
+\begin{frame}{Annexe — Sévérités calibrées sur la validation}
+\vspace{0.1em}
+\small
+Modèle de référence : $\eta = 0{,}1$, $B = 64$, graine $0$, $42$ époques, $\text{acc}_{\text{val}} = 97{,}50\,\%$. Calibration sur la validation uniquement ($10$ graines), puis figée dans \textit{configs/shifts.json}.
+
+\vspace{0.5em}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Shift & Param. & S1 (cible $5$ pts) & S2 (cible $15$ pts) & S3 (cible $30$ pts) \\
+\midrule
+Bruit & $\sigma$ & $0{,}18$ ($4{,}79 \pm 0{,}17$) & $0{,}26$ ($15{,}56 \pm 0{,}25$) & $0{,}35$ ($29{,}33 \pm 0{,}29$) \\
+Translation & $d$ (px) & $1{,}3$ ($4{,}87 \pm 0{,}11$) & $1{,}9$ ($15{,}18 \pm 0{,}35$) & $2{,}5$ ($29{,}06 \pm 0{,}34$) \\
+Contraste & $c$ & $0{,}51$ ($5{,}13 \pm 0{,}00$) & $0{,}41$ ($15{,}49 \pm 0{,}00$) & $0{,}34$ ($28{,}92 \pm 0{,}00$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.4em}
+\small
+\begin{itemize}\setlength{\itemsep}{0.25em}
+  \item Valeurs entre parenthèses : baisse moyenne en validation $\pm$ écart-type (points).
+  \item Le contraste est déterministe ($\text{écart-type} = 0{,}00$). Aucune recalibration sur le test.
+\end{itemize}
+\note{\textbf{Si question :} « Pourquoi calibrer les shifts sur la validation ? »
+Calibrer sur la validation évite toute fuite de données vers le test, qui doit rester
+intact pour l'évaluation finale de H2. Choisir des cibles progressives de 5, 15 et 30
+points évite deux écueils : un shift trop faible noyé dans le bruit et un shift trop fort
+qui saturerait tous les modèles au hasard. Une fois calibrés sur un modèle de référence
+($\eta = 0{,}1, B = 64$, graine 0), les paramètres sont figés dans
+\textit{configs/shifts.json} pour les soixante MLP.
+\par\textbf{Si question :} « Les shifts synthétiques sont-ils réalistes ? » Non, ils ne
+reproduisent pas toute la complexité d'un changement de domaine naturel, et nous le
+citons comme limite explicite. En revanche, ils couvrent trois mécanismes complémentaires
+--- perturbation haute fréquence, décalage spatial et perte de contraste --- calibrés sur
+une même échelle de difficulté. Ils fournissent un banc contrôlé et reproductible pour
+comparer équitablement nos soixante modèles, sans prétendre généraliser à des shifts
+naturels hors MNIST.}
+\end{frame}
+
+% ================================================================ Annexe 4 : label shift
+\begin{frame}{Annexe — Label shift : traitement analytique}
+\vspace{0.2em}
+\small
+\begin{itemize}\setlength{\itemsep}{0.4em}
+  \item \textbf{Hypothèse} : les proportions des classes changent ($p'(y) = \pi' \neq \pi$), mais la distribution conditionnelle $p'(x \mid y) = p(x \mid y)$ reste inchangée.
+  \item Pour un modèle fixé $f$, chaque accuracy par classe $\mathrm{acc}_k = \mathbb{P}(f(X) = k \mid Y = k)$ est donc \textbf{inchangée}.
+  \item Par la formule des probabilités totales :
+  \[
+    \mathrm{acc}' = \sum_{k=0}^{9} \pi'_k\,\mathrm{acc}_k
+    \qquad\text{et}\qquad
+    \mathrm{bacc}' = \frac{1}{10}\sum_{k=0}^{9} \mathrm{acc}_k = \mathrm{bacc}.
+  \]
+  \item L'accuracy équilibrée (\textit{balanced accuracy}) est invariante : rééchantillonner le test n'apporte aucune information supplémentaire par rapport aux accuracies par classe mesurées sur le test propre.
+\end{itemize}
+\note{\textbf{Si question :} « Pourquoi pas d'expérience dédiée de label shift ? » Sous
+\textit{label shift}, les proportions de classes passent de $\pi$ à $\pi'$ mais
+$p(x \mid y)$ ne change pas, donc chaque accuracy par classe $\mathrm{acc}_k$ reste
+exactement inchangée. Par la formule des probabilités totales,
+$\mathrm{acc}' = \sum_k \pi'_k\,\mathrm{acc}_k$, et l'accuracy équilibrée ne varie pas du
+tout. Rééchantillonner le test n'apporterait donc aucune information supplémentaire par
+rapport aux dix accuracies par classe déjà mesurables sur le test propre.}
+\end{frame}
+
+% ================================================================ Annexe 5 : bootstrap par graine
+\begin{frame}{Annexe — Bootstrap par graine : IC exploratoires}
+\vspace{0.2em}
+\small
+\begin{itemize}\setlength{\itemsep}{0.45em}
+  \item \textbf{Unité rééchantillonnée} : les $5$ graines d'entraînement entières (avec leurs $12$ couples $(\eta, B)$), tirées avec remise $2\,000$ fois (graine $0$).
+  \item \textbf{Test fixe} : les $10\,000$ images de test ne sont pas rééchantillonnées ; les $5$ graines de shift réduisent le bruit de mesure sans créer de modèles indépendants.
+  \item \textbf{Asymétrie} : IC construits par quantiles empiriques $[2{,}5\,\%\,;\,97{,}5\,\%]$ d'une statistique bornée dans $[-1, 1]$ sur seulement $5$ blocs.
+  \item En stratifié, $1\,998 / 2\,000$ tirages sont valides (tirer $5$ fois la même graine donne un dénominateur nul) : les IC restent donc \textbf{exploratoires}.
+\end{itemize}
+\note{\textbf{Si question :} « Votre $\tau$ stratifié a un IC qui touche presque 0
+($-0{,}042$), que concluez-vous ? » C'est exactement pourquoi nous ne parlons pas de
+réfutation définitive ni d'effet causal inverse, mais d'une hypothèse « non soutenue
+au-delà de $(\eta, B)$ ». Avec seulement cinq graines par cellule et des intervalles
+bootstrap exploratoires sur test fixe, une borne à $-0{,}042$ reste fragile. En revanche,
+elle indique que la forte association globale ($+0{,}542$) ne se maintient pas dans le
+sens attendu une fois $(\eta, B)$ fixés.}
+\end{frame}

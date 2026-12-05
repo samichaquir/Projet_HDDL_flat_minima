@@ -1,0 +1,54 @@
+\documentclass[10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+
+% Figures : figures/ (compilation depuis slides/saad/) ou slides/saad/figures/ (depuis la racine du dépôt)
+\graphicspath{{figures/}{slides/saad/figures/}}
+
+% ---------- style calqué sur le gabarit HDDL ----------
+\definecolor{framboise}{HTML}{B0305C}
+\definecolor{bandeau}{HTML}{E1E1E1}
+\usecolortheme[named=framboise]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{alerted text}{fg=framboise}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=0.9em]{bandeau}
+    \usebeamerfont{frametitle}\color{black}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamercolor{bandeau}{bg=bandeau}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{\hfill\scriptsize\insertframenumber\hspace*{1.2em}}\par\vspace{0.9ex}
+  \hbox{\color{framboise}\rule{0.07\paperwidth}{0.5pt}}\vspace{0.6ex}}
+\setbeamersize{text margin left=1.4em,text margin right=1.4em}
+
+% ---------- page de titre (même gabarit que le cours) ----------
+\setbeamertemplate{title page}{%
+  \vspace*{1.2em}
+  {\Large\bfseries Do \textcolor{framboise}{Flat Minima} Generalize Better ?\par}
+  \vspace{0.6em}
+  {\small\color{framboise} Mathys Thiramany \quad -- \quad Saad Benjelloun \quad -- \quad Sami Chaquir\par}
+  \vspace{0.2em}
+  {\normalsize Décembre 2026\par}
+  \vspace{0.3em}
+  {\color{framboise}\rule{\linewidth}{0.6pt}\par}
+  \vfill}
+
+\newcommand{\Ltr}{L_{\text{train}}}
+\newcommand{\Lte}{L_{\text{test}}}
+\newcommand{\res}[1]{\textcolor{framboise}{\textbf{#1}}}
+
+\hypersetup{pdftitle={Platitude et généralisation — partie de Saad},pdfauthor={Saad Benjelloun Harzimi}}
+
+% Compiler avec \def\SaadNotes{1} avant l'input pour obtenir les notes seules.
+\ifdefined\SaadNotes
+  \setbeameroption{show only notes}
+\fi
+
+\begin{document}
+\input{contenu_saad.tex}
+\end{document}
