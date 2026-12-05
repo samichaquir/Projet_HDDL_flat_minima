@@ -1,0 +1,195 @@
+% Cinq slides, environ quatre minutes. Pas de nouvelle page de titre :
+% cette partie s'insère dans la présentation collective après Mathys.
+
+\begin{frame}{Mesurer la sensibilité des poids}
+\centering
+\textbf{On perturbe les poids, puis on mesure la hausse de loss}
+
+\vspace{1.6em}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \centering
+    \res{Perturbation relative}
+    \[
+      \delta_k = r\,|w|\odot z_k
+    \]
+    {\small $r=0{,}05$ \quad $z_k\sim\mathcal N(0,I)$}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \centering
+    \res{Deux évaluations par tirage}
+    \[
+      L(w+\delta_k)\quad\text{et}\quad L(w-\delta_k)
+    \]
+    {\small Moyenne sur $K=20$ tirages}
+  \end{column}
+\end{columns}
+
+\vspace{1.3em}
+\[
+  \widehat S_r=\frac{1}{K}\sum_{k=1}^{K}
+  \left[\frac{L(w+\delta_k)+L(w-\delta_k)}{2}-L(w)\right]
+\]
+
+\vspace{1.0em}
+\res{Petite hausse de loss $\Rightarrow$ faible sensibilité}
+
+\vspace{0.7em}
+{\footnotesize $L$ : cross-entropy moyenne sur tout le train}
+\note{\textbf{Slide 1 -- 45 secondes.}
+Après les coupes et la Hessienne présentées par Mathys, je passe à la mesure utilisée
+dans notre campagne commune. On ajoute à chaque poids un bruit proportionnel à sa
+valeur absolue : le rayon de 5 pour cent est un écart-type relatif, pas une borne.
+Pour chaque tirage, on évalue la loss des deux côtés du point de départ. La moyenne
+symétrisée annule le terme linéaire de Taylor lorsque la loss est localement lisse.
+On moyenne vingt tirages sur tout le train. Une petite valeur signifie que le réseau
+est peu sensible à ces perturbations. Ce n'est ni une mesure du pire cas ni une
+valeur propre de Hessienne.
+\par\textbf{Transition :} avant de la relier à la généralisation, il faut vérifier
+que cette mesure ne change pas simplement quand on réécrit le même réseau.}
+\end{frame}
+
+\begin{frame}{E3 : même fonction, autres coordonnées}
+\centering
+\textbf{Rééchelonner un neurone ReLU sans changer ses prédictions}
+
+\vspace{1.0em}
+\begin{tikzpicture}[>=stealth, every node/.style={font=\normalsize}]
+  \node (x) at (0,0) {$x$};
+  \node[draw=framboise, rounded corners=2pt, minimum width=3.0cm,
+        minimum height=0.9cm] (h) at (4,0) {$\mathrm{ReLU}(cw^\top x+cb)$};
+  \node (y) at (8,0) {$f(x)$};
+  \draw[->,thick] (x) -- node[above] {entrées $\times c$} (h);
+  \draw[->,thick] (h) -- node[above] {sortie $\div c$} (y);
+\end{tikzpicture}
+
+\vspace{0.5em}
+{\small $c>0$ : l'homogénéité de ReLU compense les deux transformations}
+
+\vspace{1.3em}
+\begin{tabular}{lc}
+\toprule
+Mesure & Après / avant\\
+\midrule
+Élément par élément : notre $\widehat S_r$ & \textcolor{framboise}{$\boldsymbol{\times 1}$}\\[0.4em]
+Normalisation par tenseur & $\times 539\,479$\\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\res{Notre mesure reste inchangée pour ces rééchelonnements}
+
+\vspace{0.5em}
+{\footnotesize Échelles de $0{,}01$ à $100$ ; écart maximal des logits : $5{,}15\times10^{-14}$}
+\note{\textbf{Slide 2 -- 45 secondes.}
+Les coordonnées peuvent tromper les mesures de platitude. Grâce à ReLU, on peut
+multiplier les poids entrants et le biais d'un neurone par un facteur positif,
+puis diviser ses poids sortants par ce même facteur : la fonction ne change pas.
+Nous appliquons des échelles différentes aux neurones d'un MLP convergé, avec les
+mêmes tirages de bruit avant et après. Pour les échelles de 0,01 à 100, notre mesure
+élémentaire reste identique, tandis que la mesure normalisée par tenseur est
+multipliée par environ 539 000. L'écart des logits reste de l'ordre de dix puissance
+moins quatorze, donc au niveau de la précision numérique.
+Cette invariance concerne les rééchelonnements positifs ReLU, pas toutes les
+réparamétrisations. Elle valide ce contrôle de coordonnées, pas la généralisation.
+\par\textbf{Source :} resultats/mnist/e3/e3.csv.}
+\end{frame}
+
+\begin{frame}{Un protocole commun : 60 MLP sur MNIST}
+\centering
+\vspace{0.5em}
+\[
+  \underbrace{x}_{784}
+  \xrightarrow{\quad\text{linéaire + ReLU}\quad}
+  \underbrace{h}_{64}
+  \xrightarrow{\quad\text{linéaire}\quad}
+  \underbrace{z}_{10}
+\]
+
+\vspace{1.0em}
+{\Large $\underbrace{4}_{\text{learning rates}}\ \times\
+\underbrace{3}_{\text{batchs}}\ \times\
+\underbrace{5}_{\text{graines}}\ =\ \textcolor{framboise}{\mathbf{60}}$}
+
+\vspace{1.8em}
+\begin{tabular}{rl}
+\textbf{Données} & $50\,000$ train / $10\,000$ validation / $10\,000$ test\\[0.6em]
+\textbf{Entraînement} & SGD ; même initialisation pour une même graine\\[0.6em]
+\textbf{Arrêt} & Loss train $\leq 0{,}01$ : \res{60 / 60 convergent}
+\end{tabular}
+
+\vspace{1.5em}
+{\small Un seuil commun, mais des losses finales et des budgets différents}
+\note{\textbf{Slide 3 -- 35 secondes.}
+La campagne commune est distincte des compléments de Mathys : ici, nous utilisons
+un MLP à une couche cachée de 64 neurones, sur les pixels MNIST divisés par 255.
+Nous croisons quatre taux d'apprentissage, trois batchs et cinq graines, soit
+soixante modèles. Pour une même graine, les modèles partent de la même initialisation.
+Le train et la validation proviennent d'un split stratifié du train officiel ; le
+test officiel reste intact. Tous les modèles atteignent le seuil de loss train 0,01.
+Ce seuil ne rend pas les losses finales égales et ne fixe pas le nombre de mises à jour.
+\par\textbf{Si question :} learning rates 0,02 ; 0,05 ; 0,1 ; 0,2.
+Batchs 16, 64 et 256. Arrêt contrôlé en fin d'époque, plafond 3 000 époques.
+\par\textbf{Source :} PROTOCOLE.md et resultats/mnist/campagne\_sami/e1\_runs.csv.}
+\end{frame}
+
+\begin{frame}{E1 : une association globale favorable}
+\centering
+\includegraphics[width=0.97\linewidth]{e1_nuage.pdf}
+
+\vspace{0.4em}
+\res{Moins sensible $\longleftrightarrow$ meilleure accuracy test}
+
+\vspace{0.6em}
+{\small Kendall $\tau=-0{,}392$ \qquad IC exploratoire à $95\,\%$ : $[-0{,}535\,;\,-0{,}268]$}
+
+\vspace{0.7em}
+{\small Accuracy : $97{,}31\,\%$ à $97{,}79\,\%$ seulement}
+\note{\textbf{Slide 4 -- 50 secondes.}
+Chaque point est un modèle. L'axe horizontal représente la sensibilité des poids
+et l'axe vertical l'accuracy sur le test propre. Le type de point indique le batch.
+On observe globalement une association négative : les modèles les moins sensibles
+ont tendance à mieux généraliser. Le Kendall tau vaut moins 0,392 et l'intervalle
+exploratoire ne contient pas zéro. Kendall compare les rangs, pas une pente de régression.
+Il faut néanmoins regarder l'échelle : les accuracies ne couvrent que 0,48 point.
+Surtout, le graphique mélange des taux d'apprentissage et des tailles de batch
+différents. Cette association peut donc refléter le régime d'optimisation.
+\par\textbf{Transition :} reste-t-elle présente quand on compare des modèles avec
+exactement le même taux d'apprentissage et le même batch ?
+\par\textbf{Sources :} e1\_runs.csv et analyse\_e1/e1\_statistics.json.}
+\end{frame}
+
+\begin{frame}{E1 : au-delà des hyperparamètres ?}
+\centering
+\textbf{Ne comparer que les modèles de même learning rate et batch}
+
+\vspace{1em}
+\includegraphics[width=0.97\linewidth]{e1_controle.pdf}
+
+\vspace{0.5em}
+{\small À $(\eta,B)$ fixés : IC $95\,\%=[-0{,}708\,;\,0{,}000]$}
+
+\vspace{1em}
+\res{L'apport indépendant de la platitude n'est pas établi}
+
+\vspace{0.6em}
+{\footnotesize IC exploratoires : bootstrap sur 5 graines ; aucune conclusion causale}
+\note{\textbf{Slide 5 -- 65 secondes.}
+La première ligne rappelle l'association globale. La seconde ne compare que les
+paires de modèles ayant le même taux d'apprentissage et la même taille de batch.
+Le tau stratifié reste négatif, à moins 0,293, mais son intervalle atteint zéro :
+ce contrôle est non concluant. Cela ne prouve pas l'absence de lien ; cela signifie
+que notre expérience n'établit pas un apport indépendant des hyperparamètres.
+Les intervalles sont obtenus en rééchantillonnant les cinq graines d'entraînement
+entières, deux mille fois. Avec seulement cinq graines, un split et un test fixe,
+ils restent exploratoires. Nous ne prétendons pas identifier un effet causal.
+Le bilan de ma partie est donc double : notre mesure passe le contrôle de
+rééchelonnement ReLU ; en revanche, l'association globale avec la généralisation
+ne suffit pas à isoler son rôle propre.
+\par\textbf{Transition vers Saad :} Saad examine maintenant la même question
+sur ces mêmes soixante modèles, lorsque les images de test sont perturbées.
+\par\textbf{Si question sur la Ridge :} ajouter la sharpness aux hyperparamètres
+réduit la MSE hors graine de 18,7 pour cent en moyenne, sur quatre folds sur cinq.
+C'est un complément exploratoire : folds dépendants, même test, pas une preuve causale.
+\par\textbf{Source :} resultats/mnist/analyse\_e1/controls.json.}
+\end{frame}

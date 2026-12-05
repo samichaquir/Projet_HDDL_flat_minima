@@ -1,0 +1,38 @@
+\documentclass[10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage{tikz}
+
+% Gabarit de slides_mathys.tex (branche mathys, commit 423d6c0).
+% Même format 4:3, typographie, bandeau, marges et pied de page.
+\definecolor{framboise}{HTML}{B0305C}
+\definecolor{bandeau}{HTML}{E1E1E1}
+\usecolortheme[named=framboise]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{alerted text}{fg=framboise}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=0.9em]{bandeau}
+    \usebeamerfont{frametitle}\color{black}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamercolor{bandeau}{bg=bandeau}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{\hfill\scriptsize\insertframenumber\hspace*{1.2em}}\par\vspace{0.9ex}
+  \hbox{\color{framboise}\rule{0.07\paperwidth}{0.5pt}}\vspace{0.6ex}}
+\setbeamersize{text margin left=1.4em,text margin right=1.4em}
+\newcommand{\res}[1]{\textcolor{framboise}{\textbf{#1}}}
+\graphicspath{{figures/}{slides/sami/figures/}}
+\hypersetup{pdftitle={Platitude et généralisation — partie de Sami},pdfauthor={Sami Chaquir}}
+
+% Compiler avec \def\SamiNotes{1} avant l'input pour obtenir les notes seules.
+\ifdefined\SamiNotes
+  \setbeameroption{show only notes}
+\fi
+
+\begin{document}
+\input{contenu_sami.tex}
+\end{document}

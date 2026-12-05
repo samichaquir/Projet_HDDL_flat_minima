@@ -1,0 +1,8 @@
+*.aux
+*.log
+*.nav
+*.snm
+*.out
+*.toc
+*.xdv
+*.synctex.gz
